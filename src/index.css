@@ -74,3 +74,27 @@ button{
   animation-play-state: paused;
 }
 
+.signal-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 180px;
+}
+
+.signal-bar {
+  width: 10px;
+  height: 40px;
+  border-radius: 6px;
+  background: linear-gradient(
+    to top,
+    rgba(168,85,247,0.3),
+    rgba(59,130,246,0.9)
+  );
+  animation: signal 1.8s ease-in-out infinite;
+}
+
+@keyframes signal {
+  0% { height: 30px; opacity: 0.5; }
+  50% { height: 160px; opacity: 1; }
+  100% { height: 30px; opacity: 0.5; }
+}

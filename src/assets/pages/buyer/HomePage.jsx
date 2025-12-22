@@ -10,6 +10,7 @@ import dell from "../images/icons/dell-2-logo-svgrepo-com.svg";
 import lenovo from "../images/icons/lenovo-svgrepo-com.svg";
 import shoe from "../images/shoe.jpg";
 import { Star } from "lucide-react";
+import TrendingProducts from "../../components/TrendingProducts";
 
 const Home = () => {
   return (
@@ -311,73 +312,7 @@ const Home = () => {
             </button>
           </div>
         </section>
-        <section className="trending py-12 px-6 md:px-10 bg-gray-50 font-sans">
-          {/* Heading */}
-          <div className="text-center mb-10">
-            <h1 className="text-4xl md:text-5xl font-bold uppercase text-gray-900 tracking-wide relative inline-block">
-              Trending Products
-              <span className="absolute left-0 bottom-0 w-16 h-1 bg-yellow-400 rounded-full animate-pulse"></span>
-            </h1>
-            <p className="text-gray-600 mt-2 text-sm md:text-base">
-              Popular products across the internet, hand-picked for you
-            </p>
-          </div>
-
-          {/* Trending List */}
-          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {[
-              {
-                name: "Wireless Noise-Canceling Headphones",
-                reason: "High demand due to latest audio tech release",
-              },
-              {
-                name: "Smart Home LED Bulbs",
-                reason: "Trending for energy efficiency and automation",
-              },
-              {
-                name: "Portable Solar Chargers",
-                reason: "Eco-friendly and travel essential",
-              },
-              {
-                name: "AI Writing Assistant Subscriptions",
-                reason: "Surge in content creation demand",
-              },
-              {
-                name: "Electric Scooters",
-                reason: "Popular urban commuting solution",
-              },
-              {
-                name: "Fitness Smartwatches",
-                reason: "Health and activity tracking boom",
-              },
-              {
-                name: "3D Printing Pens",
-                reason: "Trending for creative DIY projects",
-              },
-              {
-                name: "Streaming Service Subscriptions",
-                reason: "Spike due to new popular shows and series",
-              },
-            ].map((product, idx) => (
-              <div
-                key={idx}
-                className="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition duration-300 flex flex-col gap-2"
-              >
-                <h2 className="text-lg font-semibold text-gray-800 hover:text-black transition">
-                  {product.name}
-                </h2>
-                <p className="text-gray-600 text-sm">{product.reason}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* View All Button */}
-          <div className="flex justify-center mt-10">
-            <button className="border py-3 text-sm font-medium hover:bg-black hover:text-white px-10 rounded-full border-gray-300 transition">
-              View All Trending
-            </button>
-          </div>
-        </section>
+        <TrendingProducts />
       </div>
     </>
   );

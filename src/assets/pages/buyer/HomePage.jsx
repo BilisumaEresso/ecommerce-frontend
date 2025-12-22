@@ -1,14 +1,14 @@
-import logo from "../images/hero-i.jpg";
-import nike from "../images/icons/brand-nike-svgrepo-com.svg";
-import apple from "../images/icons/apple-svgrepo-com.svg";
-import adidas from "../images/icons/adidas-4-logo-svgrepo-com.svg";
-import microsoft from "../images/icons/microsoft-windows-svgrepo-com.svg";
-import samsung from "../images/icons/samsung-svgrepo-com.svg";
-import sony from "../images/icons/sony-2-logo-svgrepo-com.svg";
-import hp from "../images/icons/hp-svgrepo-com.svg";
-import dell from "../images/icons/dell-2-logo-svgrepo-com.svg";
-import lenovo from "../images/icons/lenovo-svgrepo-com.svg";
-import shoe from "../images/shoe.jpg";
+import logo from "../../images/hero-i.jpg";
+import nike from "../../images/icons/brand-nike-svgrepo-com.svg";
+import apple from "../../images/icons/apple-svgrepo-com.svg";
+import adidas from "../../images/icons/adidas-4-logo-svgrepo-com.svg";
+import microsoft from "../../images/icons/microsoft-windows-svgrepo-com.svg";
+import samsung from "../../images/icons/samsung-svgrepo-com.svg";
+import sony from "../../images/icons/sony-2-logo-svgrepo-com.svg";
+import hp from "../../images/icons/hp-svgrepo-com.svg";
+import dell from "../../images/icons/dell-2-logo-svgrepo-com.svg";
+import lenovo from "../../images/icons/lenovo-svgrepo-com.svg";
+import shoe from "../../images/shoe.jpg";
 import { Star } from "lucide-react";
 import TrendingProducts from "../../components/TrendingProducts";
 

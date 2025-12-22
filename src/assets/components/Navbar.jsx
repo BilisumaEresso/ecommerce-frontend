@@ -51,7 +51,7 @@ const ROLE_NAVIGATION = {
       { to: "/", label: "Home", icon: Home },
       { to: "/ai-recommendation", label: "AI Picks", icon: Sparkles },
       { to: "/trends", label: "Trending", icon: TrendingUp },
-      { to: "/latest", label: "New Arrivals", icon: ShoppingBasket },
+      { to: "/product", label: "Products", icon: ShoppingBasket },
     ],
     actionLink: { to: "/cart", label: "Cart", icon: ShoppingBag },
   },
@@ -154,25 +154,6 @@ function Navbar() {
           </div>
 
           {/* Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="bg-neutral-200 py-2 rounded-4xl justify-between flex"
-          >
-            <button type="submit">
-              <FiSearch className="text-gray-400 align-middle m-2" size={20} />
-            </button>
-            <input
-              className="font-medium border-0 ml-1 focus:border-0 focus:outline-0 bg-transparent w-48"
-              type="text"
-              placeholder={
-                user?.role === 2
-                  ? "🔍 Search products..."
-                  : user?.role === 3
-                  ? "🔍 Search system..."
-                  : "✨ Search with AI"
-              }
-            />
-          </form>
 
           {/* Action Buttons / Cart & Profile */}
           <div className="flex items-center justify-between">

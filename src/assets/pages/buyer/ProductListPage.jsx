@@ -24,7 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { api } from "../../../services/api";
+import { productAPI } from "../../../services/apiHelpers";
 import { debounce } from "lodash";
 
 const ProductListPage = () => {
@@ -75,7 +75,7 @@ const ProductListPage = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/products");
+      const response = await productAPI.get("/products");
       if (response.data.status) {
         setProducts(response.data.products);
         setFilteredProducts(response.data.products);
@@ -90,7 +90,7 @@ const ProductListPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await api.get("/categories");
+      const response = await productAPI.get("/categories");
       if (response.data.status) {
         setCategories(response.data.categories);
       }
@@ -108,7 +108,7 @@ const ProductListPage = () => {
 
       try {
         setIsAiSearching(true);
-        const response = await api.get(
+        const response = await productAPI.get(
           `/products/ai-search?q=${encodeURIComponent(query)}`
         );
 

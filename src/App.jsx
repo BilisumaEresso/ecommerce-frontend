@@ -20,7 +20,7 @@ import { Toaster } from "react-hot-toast";
 // import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
 // import ProductPage from "./assets/pages/buyer/ProductPage";
 // import TrendingPage from "./assets/pages/Trending";
-// import ProductListPage from "./assets/pages/buyer/ProductListPage";
+import ProductListPage from "./assets/pages/buyer/ProductListPage";
 
 // Seller Pages
 // import SellerDashboard from "./assets/pages/seller/SellerDashboard";
@@ -39,45 +39,46 @@ import { Toaster } from "react-hot-toast";
 
 
 function App() {
-  return (<>
-    <Toaster position="bottom-right" />
-    <Router>
-      <AuthProvider>
-        <div className="min-h-screen bg-gray-50">
-          <Navbar />
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            {/* <Route path="/trends" element={<TrendingPage />} /> */}
-            {/* Protected Common Routes */}
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
+  return (
+    <>
+      <Toaster position="bottom-right" />
+      <Router>
+        <AuthProvider>
+          <div className="min-h-screen bg-gray-50">
+            <Navbar />
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              {/* <Route path="/trends" element={<TrendingPage />} /> */}
+              {/* Protected Common Routes */}
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Buyer Routes (Role 1) */}
-            <Route
-              path="/"
-              element={
-                <RoleProtectedRoute allowedRoles={[1]}>
-                  <HomePage />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/cart"
-              element={
-                <RoleProtectedRoute allowedRoles={[1]}>
-                  <CartPage />
-                </RoleProtectedRoute>
-              }
-            />
-            {/* <Route
+              {/* Buyer Routes (Role 1) */}
+              <Route
+                path="/"
+                element={
+                  <RoleProtectedRoute allowedRoles={[1]}>
+                    <HomePage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/cart"
+                element={
+                  <RoleProtectedRoute allowedRoles={[1]}>
+                    <CartPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              {/* <Route
               path="/ai-recommendation"
               element={
                 <RoleProtectedRoute allowedRoles={[1]}>
@@ -85,14 +86,15 @@ function App() {
                 </RoleProtectedRoute>
               }
             /> */}
-            {/* <Route
-              path="/product"
-              element={
-                <RoleProtectedRoute allowedRoles={[1]}>
-                  <ProductListPage />
-                </RoleProtectedRoute>
-              }
-            />
+              <Route
+                path="/product"
+                element={
+                  <RoleProtectedRoute allowedRoles={[1]}>
+                    <ProductListPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              {/*
             <Route
               path="/product/:id"
               element={
@@ -102,8 +104,8 @@ function App() {
               }
             /> */}
 
-            {/* Seller Routes (Role 2) */}
-            {/* <Route
+              {/* Seller Routes (Role 2) */}
+              {/* <Route
               path="/seller"
               element={
                 <RoleProtectedRoute allowedRoles={[2]}>
@@ -152,8 +154,8 @@ function App() {
               }
             /> */}
 
-            {/* Admin Routes (Role 3) */}
-            {/* <Route
+              {/* Admin Routes (Role 3) */}
+              {/* <Route
               path="/admin"
               element={
                 <RoleProtectedRoute allowedRoles={[3]}>
@@ -202,21 +204,21 @@ function App() {
               }
             /> */}
 
-            {/* Catch all - redirect to appropriate dashboard */}
-            <Route
-              path="*"
-              element={
-                <ProtectedRoute>
-                  <NavigateToRoleDashboard />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
-          <Footer/>
-        </div>
-      </AuthProvider>
-    </Router>
-  </>
+              {/* Catch all - redirect to appropriate dashboard */}
+              <Route
+                path="*"
+                element={
+                  <ProtectedRoute>
+                    <NavigateToRoleDashboard />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+            <Footer />
+          </div>
+        </AuthProvider>
+      </Router>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import {  useEffect } from "react";
 import {
   X,
   User,
@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   Store,
   ShieldCheck,
+  Users2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -43,18 +44,11 @@ export default function ProfileSidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  // Get role configuration
   const userRole = ROLE_CONFIG[user?.role] || ROLE_CONFIG[1];
   const RoleIcon = userRole.icon;
 
-  // Prevent body scroll when sidebar is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
+    document.body.style.overflow = isOpen ? "hidden" : "unset";
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -70,7 +64,6 @@ export default function ProfileSidebar({ isOpen, onClose }) {
     onClose();
   };
 
-  // Role-based navigation items
   const navigationItems = [
     {
       id: "profile",
@@ -109,7 +102,6 @@ export default function ProfileSidebar({ isOpen, onClose }) {
     },
   ];
 
-  // Add seller-specific items if user is seller or admin
   if (user?.role === 2 || user?.role === 3) {
     navigationItems.push(
       {
@@ -129,7 +121,6 @@ export default function ProfileSidebar({ isOpen, onClose }) {
     );
   }
 
-  // Add admin-specific items if user is admin
   if (user?.role === 3) {
     navigationItems.push(
       {
@@ -142,7 +133,7 @@ export default function ProfileSidebar({ isOpen, onClose }) {
       {
         id: "users",
         label: "User Management",
-        icon: Users,
+        icon: Users2,
         path: "/admin/users",
         color: "bg-gray-100 text-gray-600",
       }
@@ -155,16 +146,16 @@ export default function ProfileSidebar({ isOpen, onClose }) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity"
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity"
         onClick={onClose}
       />
 
       {/* Sidebar */}
-      <div className="fixed inset-y-0 right-0 w-96 bg-white z-50 shadow-2xl transform transition-transform duration-300 ease-in-out">
+      <aside className="fixed inset-y-0 right-0 w-96 bg-white z-50 shadow-2xl transform transition-transform duration-300 ease-in-out flex flex-col">
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 left-4 p-2 hover:bg-gray-100 rounded-lg"
+          className="absolute top-4 left-4 p-2 hover:bg-gray-100 rounded-lg transition"
         >
           <X size={24} />
         </button>
@@ -173,12 +164,8 @@ export default function ProfileSidebar({ isOpen, onClose }) {
         <div className="pt-16 px-6 pb-6 border-b">
           <div className="flex items-start gap-4">
             <div className="relative">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                <span className="text-2xl font-bold text-white">
-                  {user?.name?.charAt(0).toUpperCase() || "U"}
-                </span>
-
-                {/* Role Badge on avatar */}
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                {user?.name?.charAt(0).toUpperCase() || "U"}
                 <div
                   className={`absolute -bottom-1 -right-1 w-6 h-6 ${userRole.color} rounded-full flex items-center justify-center border-2 border-white`}
                 >
@@ -186,26 +173,20 @@ export default function ProfileSidebar({ isOpen, onClose }) {
                 </div>
               </div>
             </div>
-
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <h2 className="text-xl font-semibold">{user?.name}</h2>
-                {/* Role Badge */}
                 <span
                   className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${userRole.color}`}
                 >
                   {userRole.name}
                 </span>
               </div>
-
               <p className="text-gray-600 text-sm mb-2">{user?.email}</p>
-
-              {/* Role Description */}
               <p className="text-xs text-gray-500">{userRole.description}</p>
-
               <button
                 onClick={() => handleNavigation("/profile")}
-                className="mt-2 text-sm text-purple-600 hover:text-purple-800 flex items-center gap-1"
+                className="mt-2 text-sm text-purple-600 hover:text-purple-800 flex items-center gap-1 transition"
               >
                 View Full Profile
                 <ChevronRight size={16} />
@@ -215,47 +196,44 @@ export default function ProfileSidebar({ isOpen, onClose }) {
         </div>
 
         {/* Navigation Menu */}
-        <div className="py-4 max-h-[calc(100vh-280px)] overflow-y-auto">
-          <nav className="space-y-1">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavigation(item.path)}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 text-left group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}
-                    >
-                      <Icon size={20} />
-                    </div>
-                    <div className="text-left">
-                      <span className="block font-medium">{item.label}</span>
-                      {item.description && (
-                        <span className="text-xs text-gray-500">
-                          {item.description}
-                        </span>
-                      )}
-                    </div>
+        <nav className="py-4 px-2 flex-1 overflow-y-auto space-y-1">
+          {navigationItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavigation(item.path)}
+                className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-gray-50 transition group"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}
+                  >
+                    <Icon size={20} />
                   </div>
-                  <ChevronRight
-                    size={20}
-                    className="text-gray-400 group-hover:translate-x-1 transition-transform"
-                  />
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+                  <div className="text-left">
+                    <span className="block font-medium">{item.label}</span>
+                    {item.description && (
+                      <span className="text-xs text-gray-500">
+                        {item.description}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <ChevronRight
+                  size={20}
+                  className="text-gray-400 group-hover:translate-x-1 transition-transform"
+                />
+              </button>
+            );
+          })}
+        </nav>
 
         {/* Settings & Logout */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 border-t bg-white">
-          {/* Settings Button */}
+        <div className="p-6 border-t bg-white">
           <button
             onClick={() => handleNavigation("/settings")}
-            className="w-full flex items-center justify-between p-3 mb-3 rounded-lg hover:bg-gray-50"
+            className="w-full flex items-center justify-between p-3 mb-3 rounded-lg hover:bg-gray-50 transition"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
@@ -265,8 +243,6 @@ export default function ProfileSidebar({ isOpen, onClose }) {
             </div>
             <ChevronRight size={20} className="text-gray-400" />
           </button>
-
-          {/* Logout Button */}
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 p-3 bg-red-50 hover:bg-red-100 rounded-lg text-red-600 font-medium transition-colors"
@@ -275,30 +251,7 @@ export default function ProfileSidebar({ isOpen, onClose }) {
             <span>Logout</span>
           </button>
         </div>
-      </div>
+      </aside>
     </>
-  );
-}
-
-// Helper Users icon component (if not imported)
-function Users(props) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
   );
 }

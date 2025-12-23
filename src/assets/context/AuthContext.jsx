@@ -7,8 +7,9 @@ import {
   getAuthToken,
   logout as apiLogout,
 } from "../../services/api";
+import jwtDecode from "jwt-decode";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -24,18 +25,21 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Initialize auth state
+  /* =========================
+     INITIAL AUTH BOOTSTRAP
+  ========================== */
   useEffect(() => {
     const initAuth = async () => {
       try {
         const storedToken = getAuthToken();
-        if (storedToken) {
-          setToken(storedToken);
-          await fetchUserProfile();
-        }
+
+        if (!storedToken) return;
+
+        setToken(storedToken);
+        await fetchUserProfile();
       } catch (err) {
-        console.error("Auth initialization error:", err);
-        apiLogout();
+        console.error("Auth initialization failed:", err);
+        logout();
       } finally {
         setLoading(false);
       }
@@ -44,51 +48,56 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  // Fetch user profile
+  /* =========================
+     FETCH USER PROFILE
+  ========================== */
   const fetchUserProfile = async () => {
     try {
       const response = await authAPI.getProfile();
-      if (response.data.status) {
-        setUser(response.data.data);
-        setUserData(response.data.data);
+
+      if (!response?.data?.status || !response.data.data) {
+        throw new Error("Invalid profile response");
       }
+
+      setUser(response.data.data);
+      setUserData(response.data.data);
     } catch (error) {
       console.error("Failed to fetch user profile:", error);
+      logout();
+      throw error;
     }
   };
 
-  // Login
-  // Login function in AuthContext.jsx - Update this part:
+  /* =========================
+     LOGIN
+  ========================== */
+
   const login = async (email, password, rememberMe = false) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await apiHelper.login({ email, password });
-      const responseData = response.data; // This is the response from your API
+      const response = await authAPI.login({ email, password });
+      const responseData = response.data;
 
       if (responseData.status) {
-        const { token, user } = responseData; // Token is directly in responseData
-
-        // If user object is separate or in data field
-        const userData = responseData.user ||
-          responseData.data || {
-            email,
-            role: 3, // Default role from your token
-          };
-
-        // Set token
+        const token = responseData.token;
         setAuthToken(token);
         setToken(token);
 
-        // Set user data
-        setUser(userData);
-        setUserData(userData);
+        // Decode token to get user info
+        const decoded = jwtDecode(token);
+        const userFromToken = {
+          id: decoded.id,
+          name: decoded.name,
+          email: decoded.email,
+          role: decoded.role,
+        };
 
-        // Handle remember me
-        if (rememberMe) {
-          localStorage.setItem("rememberMe", "true");
-        }
+        setUser(userFromToken);
+        setUserData(userFromToken);
+
+        if (rememberMe) localStorage.setItem("rememberMe", "true");
 
         return {
           success: true,
@@ -101,56 +110,61 @@ export const AuthProvider = ({ children }) => {
         success: false,
         message: responseData.message || "Login failed",
       };
-    } catch (error) {
-      const errorMessage = error.response?.data?.message || "Login failed";
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message || err.message || "Login failed";
       setError(errorMessage);
-      return {
-        success: false,
-        message: errorMessage,
-      };
+      return { success: false, message: errorMessage };
     } finally {
       setLoading(false);
     }
   };
 
-  // Also update signup function similarly:
-  const signup = async (userData) => {
+  /* =========================
+     SIGNUP
+     (role NOT accepted from UI)
+  ========================== */
+  const signup = async ({ email, password, name }) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await apiHelper.signup(userData);
+      const response = await authAPI.signup({
+        email,
+        password,
+        name,
+      });
+
       const responseData = response.data;
 
-      if (responseData.status) {
-        const { token, user } = responseData;
-
-        const userDataObj = responseData.user ||
-          responseData.data || {
-            email: userData.email,
-            name: userData.name,
-            role: userData.role || 1,
-          };
-
-        setAuthToken(token);
-        setToken(token);
-        setUser(userDataObj);
-        setUserData(userDataObj);
-
+      if (!responseData?.status || !responseData.token) {
         return {
-          success: true,
-          message: responseData.message || "Signup successful",
-          data: responseData,
+          success: false,
+          message: responseData?.message || "Signup failed",
         };
       }
 
+      const userData = responseData.user ||
+        responseData.data || {
+          email,
+          name,
+          role: 1, // ✅ enforced buyer role
+        };
+
+      setAuthToken(responseData.token, true);
+      setToken(responseData.token);
+
+      setUser(userData);
+      setUserData(userData);
+
       return {
-        success: false,
-        message: responseData.message || "Signup failed",
+        success: true,
+        message: responseData.message || "Signup successful",
       };
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Signup failed";
       setError(errorMessage);
+
       return {
         success: false,
         message: errorMessage,
@@ -160,96 +174,113 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Update profile
+  /* =========================
+     UPDATE PROFILE
+  ========================== */
   const updateProfile = async (profileData) => {
     try {
       setLoading(true);
+
       const response = await authAPI.updateProfile(profileData);
       const responseData = response.data;
 
-      if (responseData.status) {
-        setUser(responseData.data);
-        setUserData(responseData.data);
+      if (!responseData?.status || !responseData.data) {
         return {
-          success: true,
-          message: responseData.message,
-          data: responseData.data,
+          success: false,
+          message: responseData?.message || "Update failed",
         };
       }
 
+      setUser(responseData.data);
+      setUserData(responseData.data);
+
       return {
-        success: false,
-        message: responseData.message || "Update failed",
+        success: true,
+        message: responseData.message,
       };
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Update failed";
-      return { success: false, message: errorMessage };
+      return {
+        success: false,
+        message: error.response?.data?.message || "Update failed",
+      };
     } finally {
       setLoading(false);
     }
   };
 
-  // Change password
+  /* =========================
+     CHANGE PASSWORD
+  ========================== */
   const changePassword = async (currentPassword, newPassword) => {
     try {
       setLoading(true);
+
       const response = await authAPI.changePassword({
         currentPassword,
         newPassword,
       });
+
       const responseData = response.data;
 
-      if (responseData.status) {
-        return { success: true, message: responseData.message };
+      if (!responseData?.status) {
+        return {
+          success: false,
+          message: responseData?.message || "Password change failed",
+        };
       }
 
       return {
-        success: false,
-        message: responseData.message || "Password change failed",
+        success: true,
+        message: responseData.message,
       };
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message || "Password change failed";
-      return { success: false, message: errorMessage };
+      return {
+        success: false,
+        message: error.response?.data?.message || "Password change failed",
+      };
     } finally {
       setLoading(false);
     }
   };
 
-  // Logout
+  /* =========================
+     LOGOUT
+  ========================== */
   const logout = () => {
     apiLogout();
     setUser(null);
     setToken(null);
     setError(null);
+    setLoading(false);
   };
 
-  // Check if authenticated
-  const isAuthenticated = () => {
-    return !!token && !!user;
-  };
+  /* =========================
+     AUTH HELPERS
+  ========================== */
+  const isAuthenticated = () => !!token && !!user;
 
   const value = {
     user,
     token,
     loading,
     error,
+
     login,
     signup,
     logout,
     updateProfile,
     changePassword,
     fetchUserProfile,
-    isAuthenticated: isAuthenticated(),
+
+    isAuthenticated,
 
     // Role helpers
     isBuyer: () => user?.role === 1,
     isSeller: () => user?.role === 2,
     isAdmin: () => user?.role === 3,
     hasRole: (role) => user?.role === role,
-    hasAnyRole: (roles) => roles.includes(user?.role),
+    hasAnyRole: (roles = []) => roles.includes(user?.role),
 
-    // Clear error
     clearError: () => setError(null),
   };
 

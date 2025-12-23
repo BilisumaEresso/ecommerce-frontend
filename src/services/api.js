@@ -5,7 +5,7 @@ import axios from "axios";
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
 
-// Create axios instance with default config
+// Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -16,7 +16,7 @@ const api = axios.create({
 // Request interceptor to add token
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = getAuthToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -31,15 +31,15 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Clear token and redirect to login
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/login";
+      logout();
     }
     return Promise.reject(error);
   }
 );
 
-// Helper function to set auth token
+/* -------------------- Auth Helpers -------------------- */
+
+// Safely set auth token
 export const setAuthToken = (token) => {
   if (token) {
     localStorage.setItem("token", token);
@@ -48,28 +48,41 @@ export const setAuthToken = (token) => {
   }
 };
 
-// Helper function to set user data
+// Safely set user data
 export const setUserData = (user) => {
-  localStorage.setItem("user", JSON.stringify(user));
+  if (user) {
+    localStorage.setItem("user", JSON.stringify(user));
+  } else {
+    localStorage.removeItem("user");
+  }
 };
 
-// Helper function to get user data
+// Safely get user data
 export const getUserData = () => {
   const user = localStorage.getItem("user");
-  return user ? JSON.parse(user) : null;
+  if (!user || user === "undefined") return null;
+
+  try {
+    return JSON.parse(user);
+  } catch (e) {
+    console.error("Failed to parse user data from localStorage:", e);
+    localStorage.removeItem("user"); // cleanup
+    return null;
+  }
 };
 
-// Helper function to get auth token
+// Get auth token
 export const getAuthToken = () => {
-  return localStorage.getItem("token");
+  const token = localStorage.getItem("token");
+  return token && token !== "undefined" ? token : null;
 };
 
-// Helper function to logout (clear everything)
+// Logout helper (clear everything and redirect)
 export const logout = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.location.href = "/login";
 };
 
-// Export the axios instance
+// Export axios instance
 export default api;

@@ -1,46 +1,55 @@
 // src/services/apiHelpers.js
 import api from "./api";
 
-// Auth endpoints
+/* =========================
+   AUTH ENDPOINTS
+   NOTE: Token is attached via Axios interceptor
+========================= */
 export const authAPI = {
-  login: async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-    return response; // Just return the response, let AuthContext handle the data
-  },
+  login: (credentials) => api.post("/auth/login", credentials),
 
-  signup: async (userData) => {
-    const response = await api.post("/auth/signup", userData);
-    return response;
-  },
+  signup: (userData) => api.post("/auth/signup", userData),
 
   updateProfile: (profileData) => api.put("/auth/update", profileData),
 
   changePassword: (passwordData) =>
     api.put("/auth/change-password", passwordData),
 
+  // Protected endpoint: returns authenticated user's profile
   getProfile: () => api.get("/auth"),
 };
 
-// Product endpoints
+/* =========================
+   PRODUCT ENDPOINTS
+========================= */
 export const productAPI = {
   getAll: (params = {}) => api.get("/product", { params }),
 
   getById: (id) => api.get(`/product/${id}`),
 
-  aiSearch: (query) => api.get("/product/ai-search", { params: { q: query } }),
-
   getByCategory: (categoryId) => api.get(`/product/category/${categoryId}`),
+
+  aiSearch: (query) =>
+    api.get("/product/ai-search", {
+      params: { q: query },
+    }),
 
   addReview: (productId, reviewData) =>
     api.post(`/product/${productId}/review`, reviewData),
 };
 
-// Category endpoints
+/* =========================
+   CATEGORY ENDPOINTS
+========================= */
 export const categoryAPI = {
   getAll: () => api.get("/category"),
 };
 
-// AI endpoints
+/* =========================
+   AI ENDPOINTS
+   GET  -> read trends
+   POST -> regenerate trends
+========================= */
 export const aiAPI = {
   getRecommendations: () => api.get("/ai/recommend"),
 
@@ -49,7 +58,10 @@ export const aiAPI = {
   generateTrends: () => api.post("/ai/trends"),
 };
 
-// Cart endpoints
+/* =========================
+   CART ENDPOINTS
+   item = { productId, quantity }
+========================= */
 export const cartAPI = {
   getCart: () => api.get("/cart"),
 
@@ -63,7 +75,9 @@ export const cartAPI = {
   clearCart: () => api.delete("/cart/clear"),
 };
 
-// Order endpoints
+/* =========================
+   ORDER ENDPOINTS
+========================= */
 export const orderAPI = {
   getAll: () => api.get("/order"),
 

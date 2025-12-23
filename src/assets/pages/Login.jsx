@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { authService } from "../../services/auth";
-import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext"; // Changed: Use AuthContext instead of authService
+import { Link, useNavigate } from "react-router-dom"; // Added: useNavigate
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -11,6 +11,9 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const { login } = useAuth(); // Changed: Use login from AuthContext
+  const navigate = useNavigate(); // Added: For navigation
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -44,31 +47,26 @@ export default function Login() {
     }
 
     try {
-      // Call login service
-      const response = await authService.login(
-        formData.email,
-        formData.password,
-        rememberMe
-      );
+      // Call login from AuthContext
+      const result = await login(formData.email, formData.password, rememberMe);
 
-      console.log("✅ Login successful:", response);
-      setSuccess(response.message || "Login successful! Redirecting...");
+      if (result.success) {
+        console.log("✅ Login successful:", result);
+        setSuccess(result.message || "Login successful! Redirecting...");
 
-      // Redirect after successful login
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1500);
+        // Redirect after successful login
+        setTimeout(() => {
+          navigate("/");
+        }, 1500);
+      } else {
+        // Handle login failure
+        setError(result.message || "Login failed");
+      }
     } catch (err) {
       console.error("❌ Login error:", err);
-
-      // Handle different error formats
-      if (err.message) {
-        setError(err.message);
-      } else if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        setError("An error occurred during login. Please try again.");
-      }
+      setError(
+        err.message || "An error occurred during login. Please try again."
+      );
     } finally {
       setLoading(false);
     }

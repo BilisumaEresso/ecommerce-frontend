@@ -24,7 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { api } from "../../../lib/api";
+import { api } from "../../../services/api";
 import { debounce } from "lodash";
 
 const ProductListPage = () => {

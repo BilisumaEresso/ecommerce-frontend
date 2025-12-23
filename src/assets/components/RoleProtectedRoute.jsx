@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const RoleProtectedRoute = ({ children, allowedRoles }) => {
-  const { user, loading, isAuthenticated } = useAuth();
+  const { user, loading, isAuthenticated } = useAuth(); // isAuthenticated is a boolean here
 
   if (loading) {
     return (
@@ -12,7 +12,8 @@ const RoleProtectedRoute = ({ children, allowedRoles }) => {
     );
   }
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated) {
+    // Remove the parentheses - it's not a function
     return <Navigate to="/login" replace />;
   }
 

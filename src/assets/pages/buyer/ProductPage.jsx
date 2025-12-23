@@ -17,7 +17,7 @@ import ProductCard from "../../components/ProductCard";
 import CategoryFilter from "../../components/CategoryFilter";
 import PriceFilter from "../../components/PriceFilter";
 import SearchBar from "../../components/SearchBar";
-import { api } from "../../../lib/api";
+import { api } from "../../../services/api";
 
 const ProductPage = () => {
   const [products, setProducts] = useState([]);

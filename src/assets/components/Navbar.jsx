@@ -153,8 +153,6 @@ function Navbar() {
             })}
           </div>
 
-          {/* Search Bar */}
-
           {/* Action Buttons / Cart & Profile */}
           <div className="flex items-center justify-between">
             {/* Role-specific Action Link */}

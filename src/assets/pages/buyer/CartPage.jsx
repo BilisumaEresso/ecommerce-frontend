@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { cartService } from "../../../services/cart";
+import { cartAPI } from "../../../services/apiHelpers";
 import {
   ShoppingCart,
   Trash2,
@@ -29,7 +29,7 @@ export default function CartPage() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   useEffect(() => {
-    if (isAuthenticated()) {
+    if (isAuthenticated) {
       fetchCart();
     } else {
       setLoading(false);
@@ -39,9 +39,11 @@ export default function CartPage() {
   const fetchCart = async () => {
     try {
       setLoading(true);
-      const response = await cartService.getUserCart();
-      if (response.cart) {
-        setCart(response.cart);
+      const response = await cartAPI.getCart();
+      const responseData = response.data;
+
+      if (responseData.status && responseData.data) {
+        setCart(responseData.data);
       } else {
         setCart(null);
       }
@@ -54,55 +56,68 @@ export default function CartPage() {
   };
 
   const updateQuantity = async (productId, change) => {
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
       navigate("/login");
       return;
     }
 
     try {
       setUpdating(true);
-      const currentItem = cart.items.find(
+      const currentItem = cart.items?.find(
         (item) => item.product._id === productId
       );
       if (!currentItem) return;
 
       const newQuantity = Math.max(1, currentItem.quantity + change);
 
-      if (newQuantity > currentItem.product.stock) {
-        alert(`Only ${currentItem.product.stock} items available in stock`);
+      if (
+        newQuantity >
+        (currentItem.product.quantity || currentItem.product.stock || 0)
+      ) {
+        alert(
+          `Only ${
+            currentItem.product.quantity || currentItem.product.stock || 0
+          } items available in stock`
+        );
         return;
       }
 
-      await cartService.updateCartItem(productId, newQuantity);
+      await cartAPI.updateCartItem(productId, newQuantity);
       await fetchCart(); // Refresh cart data
     } catch (error) {
       console.error("Failed to update quantity:", error);
-      alert("Failed to update quantity. Please try again.");
+      alert(
+        error.response?.data?.message ||
+          "Failed to update quantity. Please try again."
+      );
     } finally {
       setUpdating(false);
     }
   };
 
   const removeItem = async (productId) => {
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
       navigate("/login");
       return;
     }
 
     try {
       setUpdating(true);
-      await cartService.removeFromCart(productId);
+      await cartAPI.removeFromCart(productId);
       await fetchCart(); // Refresh cart data
     } catch (error) {
       console.error("Failed to remove item:", error);
-      alert("Failed to remove item. Please try again.");
+      alert(
+        error.response?.data?.message ||
+          "Failed to remove item. Please try again."
+      );
     } finally {
       setUpdating(false);
     }
   };
 
   const clearCart = async () => {
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
       navigate("/login");
       return;
     }
@@ -111,11 +126,14 @@ export default function CartPage() {
 
     try {
       setUpdating(true);
-      await cartService.clearCart();
+      await cartAPI.clearCart();
       setCart(null);
     } catch (error) {
       console.error("Failed to clear cart:", error);
-      alert("Failed to clear cart. Please try again.");
+      alert(
+        error.response?.data?.message ||
+          "Failed to clear cart. Please try again."
+      );
     } finally {
       setUpdating(false);
     }
@@ -135,7 +153,7 @@ export default function CartPage() {
 
     const coupon = validCoupons[couponCode.toUpperCase()];
     if (coupon) {
-      const subtotal = cart ? cart.totalPrice : 0;
+      const subtotal = cart ? cart.totalPrice || 0 : 0;
       if (subtotal >= coupon.minOrder) {
         setAppliedCoupon(coupon);
         alert("Coupon applied successfully!");
@@ -150,25 +168,27 @@ export default function CartPage() {
   const calculateDiscount = () => {
     if (!appliedCoupon || !cart) return 0;
 
+    const subtotal = cart.totalPrice || 0;
     if (appliedCoupon.type === "percentage") {
-      return (cart.totalPrice * appliedCoupon.discount) / 100;
+      return (subtotal * appliedCoupon.discount) / 100;
     }
     return appliedCoupon.discount;
   };
 
-  const subtotal = cart ? cart.totalPrice : 0;
+  // Calculate order summary
+  const subtotal = cart ? cart.totalPrice || 0 : 0;
   const discount = calculateDiscount();
   const shipping = subtotal > 100 ? 0 : 5.99;
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal - discount + shipping + tax;
 
   const handleCheckout = () => {
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
       navigate("/login");
       return;
     }
 
-    if (!cart || cart.items.length === 0) {
+    if (!cart || !cart.items || cart.items.length === 0) {
       alert("Your cart is empty");
       return;
     }
@@ -188,7 +208,7 @@ export default function CartPage() {
     );
   }
 
-  const cartItems = cart ? cart.items : [];
+  const cartItems = cart?.items || [];
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -268,16 +288,16 @@ export default function CartPage() {
                 <div className="divide-y">
                   {cartItems.map((item) => (
                     <div
-                      key={item.product._id}
+                      key={item.product?._id || item._id}
                       className="p-6 hover:bg-gray-50 transition-colors"
                     >
                       <div className="grid grid-cols-12 gap-4 items-center">
                         {/* Product Info */}
                         <div className="col-span-6 flex items-center gap-4">
                           <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden">
-                            {item.product.images && item.product.images[0] ? (
+                            {item.product?.photo?.[0]?.signedUrl ? (
                               <img
-                                src={item.product.images[0]}
+                                src={item.product.photo[0].signedUrl}
                                 alt={item.product.name}
                                 className="w-full h-full object-cover"
                               />
@@ -289,13 +309,13 @@ export default function CartPage() {
                           </div>
                           <div>
                             <h3 className="font-medium text-gray-800">
-                              {item.product.name}
+                              {item.product?.name || "Unknown Product"}
                             </h3>
                             <p className="text-sm text-gray-500">
-                              {item.product.category}
+                              {item.product?.category?.name || "Uncategorized"}
                             </p>
                             <p className="text-sm text-green-600">
-                              In stock: {item.product.stock}
+                              In stock: {item.product?.quantity || 0}
                             </p>
                           </div>
                         </div>
@@ -304,9 +324,12 @@ export default function CartPage() {
                         <div className="col-span-2 text-center">
                           <div className="space-y-1">
                             <p className="font-medium text-gray-800">
-                              ${item.price.toFixed(2)}
+                              $
+                              {(item.price || item.product?.price || 0).toFixed(
+                                2
+                              )}
                             </p>
-                            {item.product.originalPrice > item.price && (
+                            {item.product?.originalPrice > item.price && (
                               <p className="text-sm text-gray-400 line-through">
                                 ${item.product.originalPrice.toFixed(2)}
                               </p>
@@ -319,7 +342,7 @@ export default function CartPage() {
                           <div className="flex items-center justify-center gap-3">
                             <button
                               onClick={() =>
-                                updateQuantity(item.product._id, -1)
+                                updateQuantity(item.product?._id, -1)
                               }
                               disabled={updating || item.quantity <= 1}
                               className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
@@ -331,7 +354,7 @@ export default function CartPage() {
                             </span>
                             <button
                               onClick={() =>
-                                updateQuantity(item.product._id, 1)
+                                updateQuantity(item.product?._id, 1)
                               }
                               disabled={updating}
                               className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
@@ -344,10 +367,14 @@ export default function CartPage() {
                         {/* Total & Actions */}
                         <div className="col-span-2 flex items-center justify-end gap-4">
                           <p className="font-medium text-gray-800">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            $
+                            {(
+                              (item.price || item.product?.price || 0) *
+                              item.quantity
+                            ).toFixed(2)}
                           </p>
                           <button
-                            onClick={() => removeItem(item.product._id)}
+                            onClick={() => removeItem(item.product?._id)}
                             disabled={updating}
                             className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg disabled:opacity-50"
                           >
@@ -477,7 +504,7 @@ export default function CartPage() {
                     <Loader2 className="animate-spin" size={20} />
                     Processing...
                   </span>
-                ) : isAuthenticated() ? (
+                ) : isAuthenticated ? (
                   <span className="flex items-center justify-center">
                     Proceed to Checkout
                     <ChevronRight className="ml-2" size={20} />

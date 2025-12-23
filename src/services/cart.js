@@ -1,4 +1,4 @@
-import { api } from "../lib/api";
+import { api } from "./api";
 
 export const cartService = {
   // Get user's cart

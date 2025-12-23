@@ -14,7 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { api } from "../../../lib/api";
+import { api } from "../../../services/api";
 import { useAuth } from "../../context/AuthContext";
 
 const AIPicksPage = () => {

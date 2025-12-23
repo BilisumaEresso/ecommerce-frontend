@@ -1,7 +1,12 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
-import { api } from "../../lib/api";
-import { authService } from "../../services/auth";
-import { profileService } from "../../services/profile";
+import { authAPI } from "../../services/apiHelpers";
+import {
+  setAuthToken,
+  setUserData,
+  getUserData,
+  getAuthToken,
+  logout as apiLogout,
+} from "../../services/api";
 
 const AuthContext = createContext();
 
@@ -14,8 +19,8 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
+  const [user, setUser] = useState(getUserData());
+  const [token, setToken] = useState(getAuthToken());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -23,16 +28,14 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const storedToken =
-          localStorage.getItem("token") || sessionStorage.getItem("token");
+        const storedToken = getAuthToken();
         if (storedToken) {
           setToken(storedToken);
-          api.setAuthToken(storedToken);
           await fetchUserProfile();
         }
       } catch (err) {
         console.error("Auth initialization error:", err);
-        logout();
+        apiLogout();
       } finally {
         setLoading(false);
       }
@@ -41,115 +44,173 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  // Fetch user profile from API
+  // Fetch user profile
   const fetchUserProfile = async () => {
     try {
-      const response = await profileService.getUserProfile();
-      if (response.user) {
-        setUser(response.user);
-        // Update storage
-        const storage = localStorage.getItem("token")
-          ? localStorage
-          : sessionStorage;
-        storage.setItem("user", JSON.stringify(response.user));
+      const response = await authAPI.getProfile();
+      if (response.data.status) {
+        setUser(response.data.data);
+        setUserData(response.data.data);
       }
     } catch (error) {
       console.error("Failed to fetch user profile:", error);
-      // Don't logout on error - maybe token expired
     }
   };
 
   // Login
+  // Login function in AuthContext.jsx - Update this part:
   const login = async (email, password, rememberMe = false) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await authService.login(email, password, rememberMe);
+      const response = await apiHelper.login({ email, password });
+      const responseData = response.data; // This is the response from your API
 
-      if (response.token) {
-        setToken(response.token);
-        api.setAuthToken(response.token);
+      if (responseData.status) {
+        const { token, user } = responseData; // Token is directly in responseData
 
-        // Fetch user profile after login
-        await fetchUserProfile();
+        // If user object is separate or in data field
+        const userData = responseData.user ||
+          responseData.data || {
+            email,
+            role: 3, // Default role from your token
+          };
 
-        return { success: true, message: response.message };
+        // Set token
+        setAuthToken(token);
+        setToken(token);
+
+        // Set user data
+        setUser(userData);
+        setUserData(userData);
+
+        // Handle remember me
+        if (rememberMe) {
+          localStorage.setItem("rememberMe", "true");
+        }
+
+        return {
+          success: true,
+          message: responseData.message || "Login successful",
+          data: responseData,
+        };
       }
 
-      return { success: false, message: "No token received" };
+      return {
+        success: false,
+        message: responseData.message || "Login failed",
+      };
     } catch (error) {
-      setError(error.message || "Login failed");
-      return { success: false, message: error.message };
+      const errorMessage = error.response?.data?.message || "Login failed";
+      setError(errorMessage);
+      return {
+        success: false,
+        message: errorMessage,
+      };
     } finally {
       setLoading(false);
     }
   };
 
-  // Signup
+  // Also update signup function similarly:
   const signup = async (userData) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await authService.signup(userData);
+      const response = await apiHelper.signup(userData);
+      const responseData = response.data;
 
-      if (response.token) {
-        setToken(response.token);
-        api.setAuthToken(response.token);
+      if (responseData.status) {
+        const { token, user } = responseData;
 
-        if (response.user) {
-          setUser(response.user);
-        }
+        const userDataObj = responseData.user ||
+          responseData.data || {
+            email: userData.email,
+            name: userData.name,
+            role: userData.role || 1,
+          };
 
-        return { success: true, message: response.message };
+        setAuthToken(token);
+        setToken(token);
+        setUser(userDataObj);
+        setUserData(userDataObj);
+
+        return {
+          success: true,
+          message: responseData.message || "Signup successful",
+          data: responseData,
+        };
       }
 
-      return { success: false, message: "No token received" };
+      return {
+        success: false,
+        message: responseData.message || "Signup failed",
+      };
     } catch (error) {
-      setError(error.message || "Signup failed");
-      return { success: false, message: error.message };
+      const errorMessage = error.response?.data?.message || "Signup failed";
+      setError(errorMessage);
+      return {
+        success: false,
+        message: errorMessage,
+      };
     } finally {
       setLoading(false);
     }
   };
 
-  // Update user profile
+  // Update profile
   const updateProfile = async (profileData) => {
     try {
       setLoading(true);
-      const response = await profileService.updateProfile(profileData);
+      const response = await authAPI.updateProfile(profileData);
+      const responseData = response.data;
 
-      if (response.token) {
-        // Update token if returned
-        setToken(response.token);
-        api.setAuthToken(response.token);
-
-        // Fetch updated user data
-        await fetchUserProfile();
+      if (responseData.status) {
+        setUser(responseData.data);
+        setUserData(responseData.data);
+        return {
+          success: true,
+          message: responseData.message,
+          data: responseData.data,
+        };
       }
 
-      return { success: true, message: response.message };
+      return {
+        success: false,
+        message: responseData.message || "Update failed",
+      };
     } catch (error) {
-      setError(error.message || "Failed to update profile");
-      return { success: false, message: error.message };
+      const errorMessage = error.response?.data?.message || "Update failed";
+      return { success: false, message: errorMessage };
     } finally {
       setLoading(false);
     }
   };
 
   // Change password
-  const changePassword = async (oldPassword, newPassword) => {
+  const changePassword = async (currentPassword, newPassword) => {
     try {
       setLoading(true);
-      const response = await profileService.changePassword(
-        oldPassword,
-        newPassword
-      );
-      return { success: true, message: response.message };
+      const response = await authAPI.changePassword({
+        currentPassword,
+        newPassword,
+      });
+      const responseData = response.data;
+
+      if (responseData.status) {
+        return { success: true, message: responseData.message };
+      }
+
+      return {
+        success: false,
+        message: responseData.message || "Password change failed",
+      };
     } catch (error) {
-      setError(error.message || "Failed to change password");
-      return { success: false, message: error.message };
+      const errorMessage =
+        error.response?.data?.message || "Password change failed";
+      return { success: false, message: errorMessage };
     } finally {
       setLoading(false);
     }
@@ -157,7 +218,7 @@ export const AuthProvider = ({ children }) => {
 
   // Logout
   const logout = () => {
-    authService.logout();
+    apiLogout();
     setUser(null);
     setToken(null);
     setError(null);
@@ -165,10 +226,9 @@ export const AuthProvider = ({ children }) => {
 
   // Check if authenticated
   const isAuthenticated = () => {
-    return !!token;
+    return !!token && !!user;
   };
 
-  // Add to the value object:
   const value = {
     user,
     token,
@@ -180,17 +240,17 @@ export const AuthProvider = ({ children }) => {
     updateProfile,
     changePassword,
     fetchUserProfile,
-    isAuthenticated,
-    // Role helper functions
+    isAuthenticated: isAuthenticated(),
+
+    // Role helpers
     isBuyer: () => user?.role === 1,
     isSeller: () => user?.role === 2,
     isAdmin: () => user?.role === 3,
-
-    // Check specific role
     hasRole: (role) => user?.role === role,
-
-    // Check multiple roles
     hasAnyRole: (roles) => roles.includes(user?.role),
+
+    // Clear error
+    clearError: () => setError(null),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

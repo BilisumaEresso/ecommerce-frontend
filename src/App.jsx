@@ -15,10 +15,10 @@ import ProfilePage from "./assets/pages/ProfilePage";
 // Buyer Pages
 import HomePage from "./assets/pages/buyer/HomePage";
 import CartPage from "./assets/pages/buyer/CartPage";
-import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
-import ProductPage from "./assets/pages/buyer/ProductPage";
-import TrendingPage from "./assets/pages/Trending";
-import ProductListPage from "./assets/pages/buyer/ProductListPage";
+// import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
+// import ProductPage from "./assets/pages/buyer/ProductPage";
+// import TrendingPage from "./assets/pages/Trending";
+// import ProductListPage from "./assets/pages/buyer/ProductListPage";
 
 // Seller Pages
 // import SellerDashboard from "./assets/pages/seller/SellerDashboard";
@@ -46,7 +46,7 @@ function App() {
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
-            <Route path="/trends" element={<TrendingPage />} />
+            {/* <Route path="/trends" element={<TrendingPage />} /> */}
             {/* Protected Common Routes */}
             <Route
               path="/profile"
@@ -74,15 +74,15 @@ function App() {
                 </RoleProtectedRoute>
               }
             />
-            <Route
+            {/* <Route
               path="/ai-recommendation"
               element={
                 <RoleProtectedRoute allowedRoles={[1]}>
                   <AIPicksPage />
                 </RoleProtectedRoute>
               }
-            />
-            <Route
+            /> */}
+            {/* <Route
               path="/product"
               element={
                 <RoleProtectedRoute allowedRoles={[1]}>
@@ -97,7 +97,7 @@ function App() {
                   <ProductPage />
                 </RoleProtectedRoute>
               }
-            />
+            /> */}
 
             {/* Seller Routes (Role 2) */}
             {/* <Route

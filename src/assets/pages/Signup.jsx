@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { authService } from "../../services/auth";
-import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function SignupPage() {
   const [formData, setFormData] = useState({
@@ -17,6 +17,9 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const { signup } = useAuth();
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -67,6 +70,7 @@ export default function SignupPage() {
         email: formData.email,
         password: formData.password,
         phoneNumber: formData.phoneNumber.replace(/\D/g, ""), // Remove non-digits
+        role: 1, // Default role (buyer)
       };
 
       // Add optional fields if they exist
@@ -78,18 +82,23 @@ export default function SignupPage() {
 
       console.log("📤 Sending signup data:", signupData);
 
-      // Call signup service
-      const response = await authService.signup(signupData);
+      // Call signup from AuthContext
+      const result = await signup(signupData);
 
-      console.log("✅ Signup successful:", response);
-      setSuccess(
-        response.message || "Account created successfully! Redirecting..."
-      );
+      if (result.success) {
+        console.log("✅ Signup successful:", result);
+        setSuccess(
+          result.message || "Account created successfully! Redirecting..."
+        );
 
-      // Redirect after successful signup
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1500);
+        // Redirect after successful signup
+        setTimeout(() => {
+          navigate("/");
+        }, 1500);
+      } else {
+        // Handle signup failure
+        setError(result.message || "Signup failed");
+      }
     } catch (err) {
       console.error("❌ Signup error:", err);
 

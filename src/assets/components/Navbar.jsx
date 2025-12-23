@@ -182,7 +182,7 @@ function Navbar() {
                         <User size={18} /> My Profile
                       </button>
 
-                      {isSeller() && (
+                      {isSeller && (
                         <button
                           onClick={() => navigate("/seller/products")}
                           className="w-full flex items-center gap-2 p-2 hover:bg-gray-100"
@@ -191,7 +191,7 @@ function Navbar() {
                         </button>
                       )}
 
-                      {isAdmin() && (
+                      {isAdmin && (
                         <button
                           onClick={() => navigate("/admin")}
                           className="w-full flex items-center gap-2 p-2 hover:bg-gray-100"

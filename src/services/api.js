@@ -49,13 +49,25 @@ export const setAuthToken = (token) => {
 };
 
 // Safely set user data
+// src/services/api.js
+
 export const setUserData = (user) => {
-  if (user) {
-    localStorage.setItem("user", JSON.stringify(user));
-  } else {
+  if (!user) {
     localStorage.removeItem("user");
+    return;
   }
+
+  localStorage.setItem(
+    "user",
+    JSON.stringify({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    })
+  );
 };
+
 
 // Safely get user data
 export const getUserData = () => {

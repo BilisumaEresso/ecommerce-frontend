@@ -14,7 +14,7 @@ const RoleProtectedRoute = ({ children, allowedRoles }) => {
     );
   }
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

@@ -63,7 +63,7 @@ export const aiAPI = {
    item = { productId, quantity }
 ========================= */
 export const cartAPI = {
-  getCart: () => api.get("/cart"),
+  getCart: () => api.get("/cart/user"),
 
   addToCart: (item) => api.post("/cart", item),
 

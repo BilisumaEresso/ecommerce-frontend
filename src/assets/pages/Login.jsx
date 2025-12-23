@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -54,19 +55,17 @@ export default function Login() {
       const result = await login(formData.email, formData.password, rememberMe);
 
       if (result.success) {
-        setSuccess(result.message || "Login successful! Redirecting...");
+        toast.success(result.message);
 
         setTimeout(() => {
           navigate(redirectTo, { replace: true });
         }, 1200);
       } else {
-        setError(result.message || "Login failed");
-        setFormData((prev) => ({ ...prev, password: "" })); // ✅ clear password
+        toast.error(result.message);
+        setFormData((prev) => ({ ...prev, password: "" })); 
       }
     } catch (err) {
-      setError(
-        err.message || "An error occurred during login. Please try again."
-      );
+      toast.error(err.message)
       setFormData((prev) => ({ ...prev, password: "" }));
     } finally {
       setLoading(false);

@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 import { AuthProvider,useAuth } from "./assets/context/AuthContext";
 import Navbar from "./assets/components/Navbar";
+import Footer from "./assets/components/Footer";
 import ProtectedRoute from "./assets/components/ProtectedRouter";
 import RoleProtectedRoute from "./assets/components/RoleProtectedRoute";
 import LoginPage from "./assets/pages/Login";
@@ -15,6 +16,7 @@ import ProfilePage from "./assets/pages/ProfilePage";
 // Buyer Pages
 import HomePage from "./assets/pages/buyer/HomePage";
 import CartPage from "./assets/pages/buyer/CartPage";
+import { Toaster } from "react-hot-toast";
 // import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
 // import ProductPage from "./assets/pages/buyer/ProductPage";
 // import TrendingPage from "./assets/pages/Trending";
@@ -37,7 +39,8 @@ import CartPage from "./assets/pages/buyer/CartPage";
 
 
 function App() {
-  return (
+  return (<>
+    <Toaster position="bottom-right" />
     <Router>
       <AuthProvider>
         <div className="min-h-screen bg-gray-50">
@@ -209,9 +212,11 @@ function App() {
               }
             />
           </Routes>
+          <Footer/>
         </div>
       </AuthProvider>
     </Router>
+  </>
   );
 }
 

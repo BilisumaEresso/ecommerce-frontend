@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function SignupPage() {
   const [formData, setFormData] = useState({
@@ -87,8 +88,8 @@ export default function SignupPage() {
 
       if (result.success) {
         console.log("✅ Signup successful:", result);
-        setSuccess(
-          result.message || "Account created successfully! Redirecting..."
+        toast.success(
+          result.message
         );
 
         // Redirect after successful signup
@@ -96,20 +97,10 @@ export default function SignupPage() {
           navigate("/");
         }, 1500);
       } else {
-        // Handle signup failure
-        setError(result.message || "Signup failed");
+        toast.error(result.message);
       }
     } catch (err) {
-      console.error("❌ Signup error:", err);
-
-      // Handle different error formats
-      if (err.message) {
-        setError(err.message);
-      } else if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        setError("An error occurred during signup. Please try again.");
-      }
+      toast.error( err.message);
     } finally {
       setLoading(false);
     }

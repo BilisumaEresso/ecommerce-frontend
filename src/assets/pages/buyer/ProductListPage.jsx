@@ -24,7 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { productAPI } from "../../../services/apiHelpers";
+import { categoryAPI, productAPI } from "../../../services/apiHelpers";
 import { debounce } from "lodash";
 
 const ProductListPage = () => {
@@ -75,7 +75,8 @@ const ProductListPage = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await productAPI.get("/products");
+      const response = await productAPI.getAll();
+      console.log(response);
       if (response.data.status) {
         setProducts(response.data.products);
         setFilteredProducts(response.data.products);
@@ -90,8 +91,9 @@ const ProductListPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await productAPI.get("/categories");
-      if (response.data.status) {
+      const response = await categoryAPI.getAll();
+
+      if (response.data.categories) {
         setCategories(response.data.categories);
       }
     } catch (err) {
@@ -148,6 +150,13 @@ const ProductListPage = () => {
       setAiSearchResult(null);
     }
   };
+
+  const averagePrice = filteredProducts.length
+    ? (
+        filteredProducts.reduce((sum, p) => sum + Number(p.price || 0), 0) /
+        filteredProducts.length
+      ).toFixed(2)
+    : "0.00";
 
   const applyFilters = () => {
     let result = [...products];
@@ -297,7 +306,7 @@ const ProductListPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen pt-10 bg-gradient-to-b from-gray-50 to-white">
       {/* Hero Section with Search */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -830,13 +839,7 @@ const ProductListPage = () => {
                   <div className="bg-white p-4 rounded-xl shadow border">
                     <div className="text-sm text-gray-600">Avg Price</div>
                     <div className="text-2xl font-bold text-gray-800">
-                      $
-                      {(
-                        filteredProducts.reduce(
-                          (sum, p) => sum + (p.price || 0),
-                          0
-                        ) / filteredProducts.length || 0
-                      ).toFixed(2)}
+                      ${averagePrice}
                     </div>
                   </div>
                   <div className="bg-white p-4 rounded-xl shadow border">
@@ -956,7 +959,7 @@ const ProductListItem = ({ product }) => {
                   <div className="flex items-center">
                     <Star className="h-5 w-5 text-yellow-400 mr-1" />
                     <span className="font-medium">
-                      {product.averageRating?.toFixed(1) || "0.0"}
+                      {Number(product.averageRating || 0).toFixed(1)}
                     </span>
                     <span className="text-gray-500 ml-1">
                       ({product.rateNumber || 0} reviews)

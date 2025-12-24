@@ -70,10 +70,12 @@ export default function CartPage() {
         return;
       }
 
-      await cartAPI.updateCartItem(productId, newQty);
+      const response = await cartAPI.updateCartItem(productId, newQty);
+      console.log(response.data);
       await fetchCart();
+      toast.success(response.data.message);
     } catch (err) {
-      toast.error("Failed to update quantity");
+      toast.error(err.message);
     } finally {
       setUpdating(false);
     }
@@ -84,10 +86,12 @@ export default function CartPage() {
 
     try {
       setUpdating(true);
-      await cartAPI.removeFromCart(productId);
+      const response = await cartAPI.removeFromCart(productId);
+      toast.success(response.data.message);
+
       await fetchCart();
     } catch (err) {
-      toast.error("Failed to remove item");
+      toast.error(err.message);
     } finally {
       setUpdating(false);
     }
@@ -124,7 +128,7 @@ export default function CartPage() {
   const total = subtotal + shipping + tax;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen pt-20 bg-gray-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { aiAPI, productAPI } from "../../../services/apiHelpers";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -22,13 +23,13 @@ export default function HomePage() {
     const fetchAIRecommendations = async () => {
       try {
         setLoadingAI(true);
-        const res = await aiAPI.getRecommendations();
-
+        const res = await aiAP.getRecommendations();
+        console.log(res);
         // normalize
         const products = res.data?.products || [];
         setAiRecommendations(products);
       } catch (err) {
-        console.error("AI recommendation error:", err);
+        toast.error(err);
         setAiRecommendations([]);
       } finally {
         setLoadingAI(false);

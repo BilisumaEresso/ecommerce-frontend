@@ -23,7 +23,7 @@ export const authAPI = {
    PRODUCT ENDPOINTS
 ========================= */
 export const productAPI = {
-  getAll: (params = {}) => api.get("/product", { params }),
+  getAll: () => api.get("/product"),
 
   getById: (id) => api.get(`/product/${id}`),
 
@@ -68,9 +68,10 @@ export const cartAPI = {
   addToCart: (item) => api.post("/cart", item),
 
   updateCartItem: (itemId, quantity) =>
-    api.put(`/cart/${itemId}`, { quantity }),
+    api.patch(`/cart/${itemId}`, { newQuantity:quantity }),
 
-  removeFromCart: (itemId) => api.delete(`/cart/${itemId}`),
+  removeFromCart: (itemId) =>
+    api.delete(`/cart/product/${itemId}`),
 
   clearCart: () => api.delete("/cart/clear"),
 };

@@ -34,38 +34,38 @@ const Footer = () => {
       </div>
 
       {/* Footer Content */}
-      <div className="max-w-7xl mx-auto pt-48 pb-12 px-6 md:px-4">
-        <div className="grid gap-10 md:grid-cols-1 lg:grid-cols-5">
+      <div className="max-w-7xl  mx-auto pt-48 pb-12 px-6 md:px-4">
+        <div className="grid gap-10  md:grid-cols-1 lg:grid-cols-5">
           {/* Brand */}
-          <div>
-            <img src={logo} alt="footer logo" className="w-36 mb-4" />
-            <p className="text-gray-500 text-sm leading-relaxed">
+          <div className="flex justify-center flex-col md:justify-end">
+            <img src={logo} alt="footer logo" className="w-36 mb-4 self-center md:self-start " />
+            <p className="text-gray-500 text-sm text-center md:text-left leading-relaxed">
               Lorem ipsum dolor sit amet consectetur adipisicing elit.
               Laudantium aperiam distinctio quibusdam deserunt.
             </p>
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex self-center gap-3 mt-6">
               <Twitter
                 className="bg-white p-2 rounded-full cursor-pointer hover:bg-gray-100 transition"
-                size={18}
+                size={35}
               />
               <Facebook
                 className="bg-black p-2 rounded-full cursor-pointer text-white hover:bg-gray-800 transition"
-                size={18}
+                size={35}
               />
               <Instagram
                 className="bg-white p-2 rounded-full cursor-pointer hover:bg-gray-100 transition"
-                size={18}
+                size={35}
               />
               <FiGithub
                 className="bg-black p-2 rounded-full cursor-pointer text-white hover:bg-gray-800 transition"
-                size={18}
+                size={35}
               />
             </div>
           </div>
 
           {/* Company */}
-          <div>
+          <div className="flex flex-col justify-center">
             <h2 className="font-semibold mb-4">COMPANY</h2>
             <ul className="space-y-2 text-gray-500 text-sm">
               <li>

@@ -46,7 +46,7 @@ function App() {
         <AuthProvider>
           <div className="min-h-screen bg-gray-50">
             <Navbar />
-            <Routes>
+            <Routes className="pt-4">
               {/* Public Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />

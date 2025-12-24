@@ -16,6 +16,7 @@ import {
 import ProductCard from "../../components/ProductCard";
 import { api } from "../../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { aiAPI } from "../../../services/apiHelpers";
 
 const AIPicksPage = () => {
   const [recommendations, setRecommendations] = useState({
@@ -31,7 +32,7 @@ const AIPicksPage = () => {
   const fetchRecommendations = async () => {
     try {
       setRecommendations((prev) => ({ ...prev, loading: true, error: null }));
-      const response = await api.get("/ai/recommend");
+      const response = await aiAPI.getRecommendations("/ai/recommend");
 
       if (response.data.success) {
         setRecommendations({

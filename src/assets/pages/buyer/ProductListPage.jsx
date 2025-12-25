@@ -1,3 +1,4 @@
+// TODO : done with Product list
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -26,13 +27,13 @@ import {
 import ProductCard from "../../components/ProductCard";
 import { categoryAPI, productAPI } from "../../../services/apiHelpers";
 import { debounce } from "lodash";
+import toast from "react-hot-toast";
 
 const ProductListPage = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [productsPerPage] = useState(12);
   const [viewMode, setViewMode] = useState("grid"); // 'grid' or 'list'
@@ -82,7 +83,7 @@ const ProductListPage = () => {
         setFilteredProducts(response.data.products);
       }
     } catch (err) {
-      setError("Failed to load products");
+      toast.error(err);
       console.error(err);
     } finally {
       setLoading(false);
@@ -97,7 +98,7 @@ const ProductListPage = () => {
         setCategories(response.data.categories);
       }
     } catch (err) {
-      console.error("Failed to load categories:", err);
+      toast.error(err);
     }
   };
 
@@ -110,7 +111,7 @@ const ProductListPage = () => {
 
       try {
         setIsAiSearching(true);
-        const response = await productAPI.get(
+        const response = await productAPI.aiSearch(
           `/products/ai-search?q=${encodeURIComponent(query)}`
         );
 
@@ -128,7 +129,7 @@ const ProductListPage = () => {
           }
         }
       } catch (err) {
-        console.error("AI Search failed:", err);
+        toast.error("AI Search failed:", err);
       } finally {
         setIsAiSearching(false);
       }
@@ -308,7 +309,7 @@ const ProductListPage = () => {
   return (
     <div className="min-h-screen pt-10 bg-gradient-to-b from-gray-50 to-white">
       {/* Hero Section with Search */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <div className="bg-gradient-to-r from-blue-600 to-violet-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Discover Amazing Products
@@ -320,7 +321,7 @@ const ProductListPage = () => {
           {/* Main Search Bar */}
           <div className="max-w-3xl mx-auto">
             <div className="relative">
-              <div className="flex items-center bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl overflow-hidden">
+              <div className="flex items-center bg-linear-to-r from-blue-400 to-black/50 backdrop-blur-sm border border-white/20 rounded-xl overflow-hidden">
                 <div className="pl-4">
                   <Search className="h-5 w-5 text-white/70" />
                 </div>
@@ -334,22 +335,23 @@ const ProductListPage = () => {
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="px-4 text-white/70 hover:text-white"
+                    className="px-4 text-white/70 rounded-lg hover:text-white"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 )}
+                {/* FIXME:ai search not working */}
                 <button
                   onClick={() => performAiSearch(searchQuery)}
                   disabled={!searchQuery || isAiSearching}
-                  className={`px-6 py-4 flex items-center ${
+                  className={`px-6 py-4 rounded-lg flex items-center ${
                     aiSearchEnabled
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500"
-                      : "bg-white/20 hover:bg-white/30"
+                      ? "bg-gradient-to-r from-blue-500 to-black"
+                      : "bg-black/20 hover:bg-white/30"
                   } transition-colors disabled:opacity-50`}
                 >
                   <Sparkles className="h-5 w-5 mr-2" />
-                  {isAiSearching ? "AI Searching..." : "AI Search"}
+                  {isAiSearching ? "Searching..." : "Search"}
                 </button>
               </div>
 
@@ -909,7 +911,7 @@ const ProductListItem = ({ product }) => {
 
   return (
     <Link to={`/product/${product._id}`}>
-      <div className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+      <div className="bg-white rounded-xl mt-5 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
         <div className="flex flex-col md:flex-row">
           {/* Product Image */}
           <div className="md:w-1/4 relative">
@@ -947,7 +949,7 @@ const ProductListItem = ({ product }) => {
                     </h3>
                   </div>
                   <div className="text-2xl font-bold text-blue-600">
-                    ${product.price?.toFixed(2)}
+                    ${Number(product.price).toFixed(2)}
                   </div>
                 </div>
 

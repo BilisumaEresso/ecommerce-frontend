@@ -14,9 +14,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { api } from "../../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { aiAPI } from "../../../services/apiHelpers";
+import toast from "react-hot-toast";
 
 const AIPicksPage = () => {
   const [recommendations, setRecommendations] = useState({
@@ -34,7 +34,7 @@ const AIPicksPage = () => {
       setRecommendations((prev) => ({ ...prev, loading: true, error: null }));
       const response = await aiAPI.getRecommendations("/ai/recommend");
 
-      if (response.data.success) {
+      if (response.data.status) {
         setRecommendations({
           products: response.data.data || [],
           strategy: response.data.strategy || "Personalized",
@@ -45,7 +45,7 @@ const AIPicksPage = () => {
         });
       }
     } catch (error) {
-      console.error("Failed to fetch recommendations:", error);
+      toast.error("Failed to fetch recommendations");
       setRecommendations((prev) => ({
         ...prev,
         loading: false,
@@ -129,7 +129,7 @@ const AIPicksPage = () => {
             <h2 className="text-2xl font-bold text-gray-800 mb-2">
               Failed to Load Recommendations
             </h2>
-            <p className="text-gray-600 mb-6">{recommendations.error}</p>
+            <p className="text-gray-600 mb-6">Server is too busy, please again after <strong>5</strong> minutes</p>
             <button
               onClick={fetchRecommendations}
               className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center mx-auto"

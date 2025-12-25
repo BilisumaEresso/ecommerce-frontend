@@ -15,7 +15,7 @@ import {
   TrendingUp as TrendingUpIcon,
 } from "lucide-react";
 import ProductCard from "../components/ProductCard";
-import { api } from "../../services/api";
+import { aiAPI, productAPI } from "../../services/apiHelpers";
 
 const TrendingPage = () => {
   const [trends, setTrends] = useState([]);
@@ -29,8 +29,8 @@ const TrendingPage = () => {
     try {
       setLoading(true);
       const [trendsResponse, productsResponse] = await Promise.all([
-        api.get("/ai/trends"),
-        api.get("/products?sortBy=popular&limit=20"),
+        aiAPI.getTrends("/ai/trends"),
+        productAPI.getAll("/products"),
       ]);
 
       if (trendsResponse.data.status) {
@@ -65,19 +65,7 @@ const TrendingPage = () => {
       : "medium";
   };
 
-  const getTrendIcon = (category) => {
-    const categoryIcons = {
-      electronics: "⚡",
-      fashion: "👕",
-      home: "🏠",
-      beauty: "💄",
-      sports: "⚽",
-      books: "📚",
-      default: "📈",
-    };
 
-    return categoryIcons[category?.toLowerCase()] || categoryIcons.default;
-  };
 
   const filteredTrends = trends.filter((trend) => {
     if (activeFilter === "all") return true;
@@ -130,7 +118,7 @@ const TrendingPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
+      <div className="bg-gradient-to-r pt-15 from-orange-500 to-red-500 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center mb-4">
             <Flame className="h-8 w-8 mr-3" />
@@ -151,7 +139,7 @@ const TrendingPage = () => {
 
             <div className="text-sm text-orange-200 flex items-center">
               <Clock className="h-3 w-3 mr-1" />
-              Updated hourly
+              Updated daily
             </div>
 
             <button
@@ -240,9 +228,6 @@ const TrendingPage = () => {
                     <div className="p-6">
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center">
-                          <div className="text-2xl mr-3">
-                            {getTrendIcon(trend.category)}
-                          </div>
                           <div>
                             <div className="flex items-center">
                               <span className="font-bold text-gray-900 text-lg">
@@ -439,9 +424,6 @@ const TrendingPage = () => {
                             {product.name}
                           </h4>
                           <div className="flex items-center justify-between mt-1">
-                            <span className="font-bold text-gray-900">
-                              ${product.price?.toFixed(2)}
-                            </span>
                             <span className="text-sm text-gray-600">
                               {product.sold || 0} sold
                             </span>

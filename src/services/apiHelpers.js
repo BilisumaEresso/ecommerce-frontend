@@ -29,13 +29,14 @@ export const productAPI = {
 
   getByCategory: (categoryId) => api.get(`/product/category/${categoryId}`),
 
-  aiSearch: (query) =>
-    api.get("/product/ai-search", {
-      params: { q: query },
-    }),
+  aiSearch: (query) => api.get(`/product/ai-search?q=${query}`),
 
   addReview: (productId, reviewData) =>
     api.post(`/product/${productId}/review`, reviewData),
+
+  getReview: (productId) => api.get(`/product/${productId}/reviews`),
+
+  deleteReview: (productId) => api.delete(`/product/${productId}/review`),
 };
 
 /* =========================
@@ -68,10 +69,9 @@ export const cartAPI = {
   addToCart: (item) => api.post("/cart", item),
 
   updateCartItem: (itemId, quantity) =>
-    api.patch(`/cart/${itemId}`, { newQuantity:quantity }),
+    api.patch(`/cart/${itemId}`, { newQuantity: quantity }),
 
-  removeFromCart: (itemId) =>
-    api.delete(`/cart/product/${itemId}`),
+  removeFromCart: (itemId) => api.delete(`/cart/product/${itemId}`),
 
   clearCart: () => api.delete("/cart/clear"),
 };

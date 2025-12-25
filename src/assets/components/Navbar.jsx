@@ -103,7 +103,7 @@ function Navbar() {
           <div className="flex justify-between h-16 items-center">
             {/* Logo */}
             <NavLink to="/" className="flex-shrink-0">
-              <img className="h-10 w-auto" src={logo} alt="Logo" />
+              <img className="h-35 w-auto" src={logo} alt="Logo" />
             </NavLink>
 
             {/* Desktop Links */}

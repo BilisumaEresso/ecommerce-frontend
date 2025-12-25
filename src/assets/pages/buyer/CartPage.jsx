@@ -1,7 +1,9 @@
+// TODO:finished cart page
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { cartAPI } from "../../../services/apiHelpers";
+import ClearCartModal from "../../components/ClearCartModal";
 import {
   ShoppingCart,
   Trash2,
@@ -14,6 +16,7 @@ import {
   Shield,
   Gift,
   ChevronRight,
+  Delete,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -21,6 +24,7 @@ export default function CartPage() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
+   const [isModalOpen, setIsModalOpen] = useState(false);
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -38,9 +42,9 @@ export default function CartPage() {
     try {
       setLoading(true);
       const response = await cartAPI.getCart();
-      console.log("Full Response:", response.data);
-      console.log("Cart Object:", response.data.cart);
-      console.log("Cart Items Array:", response.data.cart.items);
+      if (!response.data.cart){
+        return
+      }
 
       if (response.data.status && response.data.cart) {
         setCart(response.data.cart); // correct assignment
@@ -48,7 +52,7 @@ export default function CartPage() {
         setCart({ items: [], totalPrice: 0 });
       }
     } catch (error) {
-      console.error("Failed to fetch cart:", error);
+      console.error(error);
       toast.error("Failed to fetch cart");
       setCart({ items: [], totalPrice: 0 });
     } finally {
@@ -97,20 +101,32 @@ export default function CartPage() {
     }
   };
 
-  const clearCart = async () => {
-    if (!isAuthenticated) return navigate("/login");
-    if (!confirm("Clear your cart?")) return;
+const clearCart = async () => {
+  if (!isAuthenticated) {
+    navigate("/login");
+    return;
+  }
 
-    try {
-      setUpdating(true);
-      await cartAPI.clearCart();
-      setCart({ items: [], totalPrice: 0 });
-    } catch (err) {
-      toast.error("Failed to clear cart");
-    } finally {
-      setUpdating(false);
-    }
-  };
+  if (updating) return;
+
+  try {
+    setUpdating(true);
+
+    await cartAPI.clearCart();
+
+    setCart({
+      items: [],
+      totalPrice: 0,
+    });
+
+    toast.success("Cart cleared successfully");
+  } catch (error) {
+    toast.error(error?.response?.data?.message || "Failed to clear cart");
+  } finally {
+    setUpdating(false);
+  }
+};
+
 
   const continueShopping = () => navigate("/");
 
@@ -142,17 +158,28 @@ export default function CartPage() {
           {cartItems.length > 0 && (
             <div className="flex items-center gap-4">
               <button
-                onClick={clearCart}
-                className="text-red-600 hover:text-red-800 font-medium"
+                onClick={setIsModalOpen}
                 disabled={updating}
+                className={`px-6 py-2 flex gap-2 rounded-lg text-white transition
+    ${
+      updating
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-red-600 hover:bg-red-700"
+    }`}
               >
-                Clear Cart
+                <Trash2 size={20} /> {updating ? "Clearing..." : "Clear Cart"}
               </button>
+              <ClearCartModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onConfirm={clearCart}
+                updating={updating}
+              />
+
               <button
                 onClick={continueShopping}
-                className="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
+                className="flex items-center bg-blue-500 gap-2 p-2 rounded-lg text-white hover:text-white/80 font-medium"
               >
-                <ArrowLeft size={20} />
                 Continue Shopping
               </button>
             </div>
@@ -185,7 +212,10 @@ export default function CartPage() {
                     className="p-6 flex justify-between items-center hover:bg-gray-50 transition-colors"
                   >
                     {/* Product Info */}
-                    <div className="flex flex-col">
+                    <div
+                      onClick={() => navigate(`/product/${item.product._id}`)}
+                      className="flex flex-col"
+                    >
                       <h3 className="font-medium text-gray-800">
                         {item.product.name}
                       </h3>

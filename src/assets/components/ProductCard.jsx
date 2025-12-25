@@ -1,3 +1,4 @@
+// TODO : done with Product card
 import { Star } from "lucide-react";
 import { cartAPI } from "../../services/apiHelpers";
 import { useAuth } from "../context/AuthContext";
@@ -21,8 +22,7 @@ const ProductCard = ({ product, badge }) => {
 
     try {
       await cartAPI.addToCart({
-        productId: product._id,
-        quantity: 1,
+        productId: product._id
       });
       toast.success("Added to cart");
     } catch (error) {
@@ -32,7 +32,10 @@ const ProductCard = ({ product, badge }) => {
 
   return (
     <div className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition">
-      <div className="h-80 flex items-center justify-center bg-gray-100 p-3 relative">
+      <div
+        onClick={() => navigate(`/product/${product._id}`)}
+        className="h-80 flex items-center justify-center cursor-pointer bg-gray-100 p-3 relative"
+      >
         <img
           src={imageUrl}
           alt={product.name}

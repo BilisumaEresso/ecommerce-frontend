@@ -1,4 +1,5 @@
 // src/components/Footer.jsx
+// TODO:added good footer
 import logo from "../images/logo.png";
 import { Twitter, Facebook, Instagram, Mail } from "lucide-react";
 import { FiGithub } from "react-icons/fi";
@@ -38,7 +39,7 @@ const Footer = () => {
         <div className="grid gap-10  md:grid-cols-1 lg:grid-cols-5">
           {/* Brand */}
           <div className="flex justify-center flex-col md:justify-end">
-            <img src={logo} alt="footer logo" className="w-36 mb-4 self-center md:self-start " />
+            <img src={logo} alt="footer logo" className="w-50 mb-4 self-center md:self-start " />
             <p className="text-gray-500 text-sm text-center md:text-left leading-relaxed">
               Lorem ipsum dolor sit amet consectetur adipisicing elit.
               Laudantium aperiam distinctio quibusdam deserunt.
@@ -65,7 +66,7 @@ const Footer = () => {
           </div>
 
           {/* Company */}
-          <div className="flex flex-col justify-center">
+          <div className="">
             <h2 className="font-semibold mb-4">COMPANY</h2>
             <ul className="space-y-2 text-gray-500 text-sm">
               <li>

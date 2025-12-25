@@ -17,9 +17,9 @@ import ProfilePage from "./assets/pages/ProfilePage";
 import HomePage from "./assets/pages/buyer/HomePage";
 import CartPage from "./assets/pages/buyer/CartPage";
 import { Toaster } from "react-hot-toast";
-// import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
-// import ProductPage from "./assets/pages/buyer/ProductPage";
-// import TrendingPage from "./assets/pages/Trending";
+import AIPicksPage from "./assets/pages/buyer/AIPicksPage";
+import ProductDetail from "./assets/components/ProductDetail";
+import TrendingPage from "./assets/pages/Trending";
 import ProductListPage from "./assets/pages/buyer/ProductListPage";
 
 // Seller Pages
@@ -50,7 +50,7 @@ function App() {
               {/* Public Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
-              {/* <Route path="/trends" element={<TrendingPage />} /> */}
+              <Route path="/trends" element={<TrendingPage />} />
               {/* Protected Common Routes */}
               <Route
                 path="/profile"
@@ -78,14 +78,14 @@ function App() {
                   </RoleProtectedRoute>
                 }
               />
-              {/* <Route
+              <Route
               path="/ai-recommendation"
               element={
                 <RoleProtectedRoute allowedRoles={[1]}>
                   <AIPicksPage />
                 </RoleProtectedRoute>
               }
-            /> */}
+            />
               <Route
                 path="/product"
                 element={
@@ -94,15 +94,15 @@ function App() {
                   </RoleProtectedRoute>
                 }
               />
-              {/*
+              
             <Route
               path="/product/:id"
               element={
                 <RoleProtectedRoute allowedRoles={[1]}>
-                  <ProductPage />
+                  <ProductDetail />
                 </RoleProtectedRoute>
               }
-            /> */}
+            />
 
               {/* Seller Routes (Role 2) */}
               {/* <Route

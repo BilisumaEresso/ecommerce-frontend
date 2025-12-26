@@ -2,7 +2,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { cartAPI } from "../../../services/apiHelpers";
+import { cartAPI, orderAPI } from "../../../services/apiHelpers";
+import AddressModal from "../../components/AddressModal";
+import FakePaymentModal from "../../components/FakePayemntModal";
 import ClearCartModal from "../../components/ClearCartModal";
 import {
   ShoppingCart,
@@ -23,6 +25,9 @@ import toast from "react-hot-toast";
 export default function CartPage() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+const [showAddressModal, setShowAddressModal] = useState(false);
+const [showPaymentModal, setShowPaymentModal] = useState(false);
+const [orderAddress, setOrderAddress] = useState(null);
 
    const [isModalOpen, setIsModalOpen] = useState(false);
   const [cart, setCart] = useState(null);
@@ -127,8 +132,32 @@ const clearCart = async () => {
   }
 };
 
+   const placeOrder = () => {
+     if (!cart || cart.items.length === 0) {
+       toast.error("Cart is empty");
+       return;
+     }
+     setShowAddressModal(true);
+   };
 
-  const continueShopping = () => navigate("/");
+   const handleAddressContinue = (addressId, newAddress) => {
+     setOrderAddress({ addressId, newAddress });
+     setShowAddressModal(false);
+     setShowPaymentModal(true);
+   };
+
+   const handlePaymentSuccess = async () => {
+     try {
+       await orderAPI.create(orderAddress);
+       toast.success("Order placed successfully");
+       navigate("/my-orders");
+     } catch {
+       toast.error("Order failed");
+     }
+   };
+
+
+  const continueShopping = () => navigate("/product");
 
   if (loading)
     return (
@@ -293,7 +322,7 @@ const clearCart = async () => {
 
               {/* Order Now Button */}
               <button
-                disabled={cartItems.length === 0 || updating}
+                onClick={placeOrder}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors"
               >
                 Order Now
@@ -302,6 +331,19 @@ const clearCart = async () => {
           </div>
         </div>
       </div>
+      <AddressModal
+        open={showAddressModal}
+        onClose={() => setShowAddressModal(false)}
+        addresses={[]} // fetch from API later
+        defaultAddress={null}
+        onContinue={handleAddressContinue}
+      />
+
+      <FakePaymentModal
+        open={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        onPay={handlePaymentSuccess}
+      />
     </div>
   );
 }

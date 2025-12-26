@@ -73,7 +73,7 @@ export const cartAPI = {
 
   removeFromCart: (itemId) => api.delete(`/cart/product/${itemId}`),
 
-  clearCart: () => api.delete("/cart/clear"),
+  clearCart: () => api.delete("/cart"),
 };
 
 /* =========================
@@ -83,4 +83,6 @@ export const orderAPI = {
   getAll: () => api.get("/order"),
 
   create: (orderData) => api.post("/order", orderData),
+   
+  payNow: (orderId) =>api.post("/order/payment",{id:orderId})
 };

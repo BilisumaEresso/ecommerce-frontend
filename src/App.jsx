@@ -40,15 +40,15 @@ import ProductListPage from "./assets/pages/buyer/ProductListPage";
 
 function App() {
   return (
-    <>
+    <div>
       <Toaster position="bottom-right" />
       <Router>
         <AuthProvider>
           <div className="min-h-screen bg-gray-50">
             <Navbar />
-            <Routes className="pt-4">
+            <Routes>
               {/* Public Routes */}
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login" element={<LoginPage/>} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/trends" element={<TrendingPage />} />
               {/* Protected Common Routes */}
@@ -218,7 +218,7 @@ function App() {
           </div>
         </AuthProvider>
       </Router>
-    </>
+    </div>
   );
 }
 

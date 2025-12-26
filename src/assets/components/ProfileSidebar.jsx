@@ -14,6 +14,7 @@ import {
   Store,
   ShieldCheck,
   Users2,
+  Star,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -78,6 +79,13 @@ export default function ProfileSidebar({ isOpen, onClose }) {
       icon: Package,
       path: "/orders",
       color: "bg-blue-100 text-blue-600",
+    },
+    {
+      id:"reviews",
+      label:"My Reviews",
+      icon: Star,
+      path:"/reviews",
+      color:"bg-yellow-100 text-green-600"
     },
     {
       id: "wishlist",

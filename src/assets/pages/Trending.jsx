@@ -278,9 +278,8 @@ const TrendingPage = () => {
                         </div>
 
                         <Link
-                          to={`/products?category=${encodeURIComponent(
-                            trend.category
-                          )}`}
+                          to={`/product`}
+                
                           className="text-orange-600 hover:text-orange-800 flex items-center text-sm font-medium"
                         >
                           Shop {trend.category}

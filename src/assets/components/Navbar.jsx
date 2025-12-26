@@ -159,15 +159,15 @@ function Navbar() {
                   </button>
 
                   {isDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border z-30">
-                      <div className="p-3 border-b">
+                    <div className="absolute right-0 mt-2 w-64 bg-gray-100 rounded-lg shadow-lg  border-blue-300 z-30">
+                      <div className="p-3 border-b-blue-400">
                         <p className="font-medium">{user.name}</p>
                         <p className="text-sm text-gray-500">{user.email}</p>
                       </div>
                       <div className="p-2">
                         <button
                           onClick={() => setIsProfileOpen(true)}
-                          className="w-full flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md"
+                          className="w-full flex items-center gap-2 p-2 hover:bg-white rounded-md"
                         >
                           <User size={18} /> My Profile
                         </button>

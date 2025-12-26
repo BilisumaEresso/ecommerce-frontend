@@ -51,6 +51,7 @@ export default function ProfilePage() {
     name: user?.name || "",
     email: user?.email || "",
   });
+  
   const [passwordData, setPasswordData] = useState({
     oldPassword: "",
     newPassword: "",
@@ -159,9 +160,9 @@ export default function ProfilePage() {
       day: "numeric",
     });
   };
-
+ console.log((user));
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen pt-25 bg-gray-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -248,7 +249,7 @@ export default function ProfilePage() {
               <div className="space-y-3 mb-6">
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Calendar size={16} />
-                  <span>Member since: {formatDate(user?.createdAt)}</span>
+                  <span>Member since: {formatDate(user.createdAt)}</span>
                 </div>
               </div>
 

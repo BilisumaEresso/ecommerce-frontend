@@ -41,8 +41,7 @@ const Footer = () => {
           <div className="flex justify-center flex-col md:justify-end">
             <img src={logo} alt="footer logo" className="w-50 mb-4 self-center md:self-start " />
             <p className="text-gray-500 text-sm text-center md:text-left leading-relaxed">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit.
-              Laudantium aperiam distinctio quibusdam deserunt.
+              Our company aims building seamless website for buyers and sellers powered with AI and provide trending products with fast delivery 
             </p>
 
             <div className="flex self-center gap-3 mt-6">

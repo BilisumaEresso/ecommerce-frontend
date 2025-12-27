@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 import {
   Package,
   DollarSign,
@@ -15,6 +16,7 @@ import {
   Download,
   Search,
 } from "lucide-react";
+import { orderAPI, productAPI } from "../../../services/apiHelpers";
 
 export default function SellerDashboard() {
   const { user } = useAuth();
@@ -28,7 +30,8 @@ export default function SellerDashboard() {
   });
   const [recentOrders, setRecentOrders] = useState([]);
   const [topProducts, setTopProducts] = useState([]);
-
+  const sellerId = user.id; // replace with logged-in seller id
+  const navigate=useNavigate()
   useEffect(() => {
     // Fetch seller dashboard data
     fetchSellerData();
@@ -36,56 +39,62 @@ export default function SellerDashboard() {
 
   const fetchSellerData = async () => {
     // Mock data - replace with API calls
-    setStats({
-      totalProducts: 24,
-      totalSales: 156,
-      pendingOrders: 8,
-      completedOrders: 148,
-      totalRevenue: 12480,
-      averageRating: 4.5,
+    const allProducts = await (await productAPI.getAll()).data.products;
+    console.log(allProducts);
+   const products = allProducts.filter(
+     (product) => product.createdBy._id?.toString() === sellerId.toString()
+   );
+   console.log(products)
+
+    const totalSales = products.reduce(
+      (acc, p) => acc + Number(p.sold || 0),
+      0
+    );
+
+    const totalRevenue = products.reduce(
+      (acc, p) => acc + Number(p.sold || 0) * Number(p.price || 0),
+      0
+    );
+
+    const averageRating = products.reduce(
+      (acc, p) => acc + Number(p.averageRating || 0)/5*products.length,
+      0
+    );
+
+
+    const allOrders = (await orderAPI.getAll()).data.orders;
+    console.log(allOrders)
+    const orders = allOrders.filter((order) =>
+      order.items.some((item) => item.product.createdBy === sellerId)
+    );
+    const recentOrders = orders
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 5);
+    console.log(orders);
+    let pendingOrders = 0;
+    let completedOrders = 0;
+    orders.map((order) => {
+      order.status == "pending"
+        ? pendingOrders++
+        : order.status == "completed"
+        ? completedOrders++
+        : null;
     });
 
-    setRecentOrders([
-      {
-        id: 1,
-        customer: "John Doe",
-        product: "Wireless Headphones",
-        amount: 120,
-        status: "pending",
-        date: "2024-01-15",
-      },
-      {
-        id: 2,
-        customer: "Jane Smith",
-        product: "Smart Watch",
-        amount: 250,
-        status: "completed",
-        date: "2024-01-14",
-      },
-      {
-        id: 3,
-        customer: "Bob Johnson",
-        product: "Laptop Stand",
-        amount: 45,
-        status: "shipped",
-        date: "2024-01-13",
-      },
-      {
-        id: 4,
-        customer: "Alice Brown",
-        product: "USB-C Cable",
-        amount: 25,
-        status: "pending",
-        date: "2024-01-12",
-      },
-    ]);
+    setStats({
+      totalProducts: products.length || 0,
+      totalSales: totalSales,
+      pendingOrders: pendingOrders,
+      completedOrders: completedOrders,
+      totalRevenue: totalRevenue,
+      averageRating: averageRating,
+    });
 
-    setTopProducts([
-      { id: 1, name: "Wireless Earbuds", sales: 45, revenue: 2250, stock: 12 },
-      { id: 2, name: "Phone Case", sales: 38, revenue: 760, stock: 24 },
-      { id: 3, name: "Screen Protector", sales: 32, revenue: 480, stock: 56 },
-      { id: 4, name: "Charging Cable", sales: 28, revenue: 420, stock: 32 },
-    ]);
+    setRecentOrders(recentOrders);
+    const topFiveSold = [...allProducts]
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 5);
+    setTopProducts(topFiveSold);
   };
 
   const getStatusColor = (status) => {
@@ -102,7 +111,7 @@ export default function SellerDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen pt-20 bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -230,10 +239,10 @@ export default function SellerDashboard() {
                 </thead>
                 <tbody>
                   {recentOrders.map((order) => (
-                    <tr key={order.id} className="border-b hover:bg-gray-50">
-                      <td className="py-3">#{order.id}</td>
-                      <td className="py-3">{order.customer}</td>
-                      <td className="py-3 font-medium">${order.amount}</td>
+                    <tr key={order._id} className="border-b hover:bg-gray-50">
+                      <td className="py-3">#{order._id.slice(0, 5)}</td>
+                      <td className="py-3">{order.user.name}</td>
+                      <td className="py-3 font-medium">${order.totalAmount}</td>
                       <td className="py-3">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
@@ -268,10 +277,13 @@ export default function SellerDashboard() {
             <div className="space-y-4">
               {topProducts.map((product) => (
                 <div
-                  key={product.id}
+                  key={product._id}
                   className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg"
                 >
-                  <div className="flex items-center gap-3">
+                  <div
+                    onClick={() => navigate(`/product/${product._id}`)}
+                    className="flex items-center gap-3"
+                  >
                     <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                       <Package size={20} className="text-gray-600" />
                     </div>
@@ -283,9 +295,9 @@ export default function SellerDashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium">${product.revenue}</p>
+                    <p className="font-medium">${product.price}</p>
                     <p className="text-sm text-gray-500">
-                      Stock: {product.stock}
+                      Stock: {product.quantity}
                     </p>
                   </div>
                 </div>

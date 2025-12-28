@@ -23,11 +23,10 @@ import TrendingPage from "./assets/pages/Trending";
 import ProductListPage from "./assets/pages/buyer/ProductListPage";
 
 // Seller Pages
-// import SellerDashboard from "./assets/pages/seller/SellerDashboard";
-// import SellerProducts from "./assets/pages/seller/SellerProducts";
-// import SellerCategories from "./assets/pages/seller/SellerCategories";
+import SellerDashboard from "./assets/pages/seller/SellerDashboard";
+import SellerCategories from "./assets/pages/seller/SellerCategories";
 // import SellerOrders from "./assets/pages/seller/SellerOrders";
-// import AddProductPage from "./assets/pages/seller/AddProductPage";
+import AddProduct from "./assets/pages/seller/AddProductPage";
 
 // Admin Pages
 // import AdminDashboard from "./assets/pages/admin/AdminDashboard";
@@ -48,7 +47,7 @@ function App() {
             <Navbar />
             <Routes>
               {/* Public Routes */}
-              <Route path="/login" element={<LoginPage/>} />
+              <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/trends" element={<TrendingPage />} />
               {/* Protected Common Routes */}
@@ -79,72 +78,45 @@ function App() {
                 }
               />
               <Route
-              path="/ai-recommendation"
-              element={
-                <RoleProtectedRoute allowedRoles={[1]}>
-                  <AIPicksPage />
-                </RoleProtectedRoute>
-              }
-            />
-              <Route
-                path="/product"
+                path="/ai-recommendation"
                 element={
                   <RoleProtectedRoute allowedRoles={[1]}>
-                    <ProductListPage />
+                    <AIPicksPage />
                   </RoleProtectedRoute>
                 }
               />
-              
-            <Route
-              path="/product/:id"
-              element={
-                <RoleProtectedRoute allowedRoles={[1]}>
-                  <ProductDetail />
-                </RoleProtectedRoute>
-              }
-            />
+              <Route path="/product" element={<ProductListPage />} />
+
+              <Route path="/product/:id" element={<ProductDetail />} />
 
               {/* Seller Routes (Role 2) */}
-              {/* <Route
-              path="/seller"
-              element={
-                <RoleProtectedRoute allowedRoles={[2]}>
-                  <SellerDashboard />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/seller/products"
-              element={
-                <RoleProtectedRoute allowedRoles={[2]}>
-                  <SellerProducts />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/seller/categories"
-              element={
-                <RoleProtectedRoute allowedRoles={[2]}>
-                  <SellerCategories />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/seller/orders"
-              element={
-                <RoleProtectedRoute allowedRoles={[2]}>
-                  <SellerOrders />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/seller/add-product"
-              element={
-                <RoleProtectedRoute allowedRoles={[2]}>
-                  <AddProductPage />
-                </RoleProtectedRoute>
-              }
-            />
+              <Route
+                path="/seller"
+                element={
+                  <RoleProtectedRoute allowedRoles={[2]}>
+                    <SellerDashboard />
+                  </RoleProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/categories"
+                element={
+                  <RoleProtectedRoute allowedRoles={[2]}>
+                    <SellerCategories />
+                  </RoleProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/add-product"
+                element={
+                  <RoleProtectedRoute allowedRoles={[2]}>
+                    <AddProduct />
+                  </RoleProtectedRoute>
+                }
+              />
+              {/* 
             <Route
               path="/seller/edit-product/:id"
               element={

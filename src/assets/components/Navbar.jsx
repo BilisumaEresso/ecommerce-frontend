@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import logo from "../images/logo.png";
@@ -52,12 +53,12 @@ const ROLE_NAVIGATION = {
   2: {
     mainLinks: [
       { to: "/seller", label: "Dashboard", icon: Home },
-      { to: "/seller/products", label: "Products", icon: Package },
-      { to: "/seller/categories", label: "Categories", icon: Layers },
-      { to: "/seller/orders", label: "Orders", icon: ShoppingBag },
+      { to: "/product", label: "Products", icon: Package },
+      { to: "/categories", label: "Categories", icon: Layers },
+      { to: "/trends", label: "Trends", icon: ShoppingBag },
     ],
     actionLink: {
-      to: "/seller/add-product",
+      to: "/add-product",
       label: "Add Product",
       icon: PlusCircle,
     },
@@ -108,6 +109,7 @@ function Navbar() {
 
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-6">
+              
               {mainLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}

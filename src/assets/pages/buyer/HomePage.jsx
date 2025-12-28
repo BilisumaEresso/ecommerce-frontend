@@ -27,7 +27,8 @@ export default function HomePage() {
       try {
         setLoadingAI(true);
         const products = await aiAPI.getRecommendations();
-        setAiRecommendations(products);
+        setAiRecommendations(products.data.products);
+        console.log(products)
 
       // eslint-disable-next-line no-unused-vars
       } catch (err) {
@@ -211,8 +212,8 @@ export default function HomePage() {
                           Failed to Load Recommendations
                         </h2>
                         <p className="text-gray-600 mb-6">
-                          Server is too busy, please again after{" "}
-                          <strong>5</strong> minutes
+                          There are no recommended products try after{" "}
+                          <strong>Purchasing Some products</strong>
                         </p> 
                         <button onClick={()=>navigate(`/product`)} className="flex bg-blue-500 text-2xl hover:bg-blue-400 rounded-lg text-white/90 px-3 py-2 justify-center self-center">
                         Visit Products

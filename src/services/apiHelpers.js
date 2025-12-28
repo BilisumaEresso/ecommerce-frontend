@@ -1,5 +1,7 @@
 // src/services/apiHelpers.js
+import axios from "axios";
 import api from "./api";
+import { getAuthToken } from "./api"; // adjust path if needed
 
 /* =========================
    AUTH ENDPOINTS
@@ -25,6 +27,8 @@ export const authAPI = {
 export const productAPI = {
   getAll: () => api.get("/product"),
 
+  add: (productData) => api.post("/product", productData),
+
   getById: (id) => api.get(`/product/${id}`),
 
   getByCategory: (categoryId) => api.get(`/product/category/${categoryId}`),
@@ -37,6 +41,27 @@ export const productAPI = {
   getReview: (productId) => api.get(`/product/${productId}/reviews`),
 
   deleteReview: (productId) => api.delete(`/product/${productId}/review`),
+
+  // Upload images to existing product
+  uploadImages: async (productId, formData, config = {}) => {
+    const token = getAuthToken();
+
+    return api.post(`/product/${productId}/images`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      ...config,
+    });
+  },
+
+  // Delete photo from product
+  deletePhoto: async (productId, photoId) => {
+    // Adjust this based on your backend route
+    // Could be: DELETE /api/products/:productId/photos/:photoId
+    // Or: DELETE /api/photos/:photoId
+    return axios.delete(`/api/products/${productId}/photos/${photoId}`);
+  },
 };
 
 /* =========================
@@ -44,6 +69,13 @@ export const productAPI = {
 ========================= */
 export const categoryAPI = {
   getAll: () => api.get("/category"),
+
+  delete: (categoryId) => api.delete(`/category/${categoryId}`),
+
+  update: (categoryId, categoryData) =>
+    api.put(`/category/${categoryId}`, categoryData),
+
+  add: (categoryData) => api.post("/category", categoryData),
 };
 
 /* =========================
@@ -83,6 +115,6 @@ export const orderAPI = {
   getAll: () => api.get("/order"),
 
   create: (orderData) => api.post("/order", orderData),
-   
-  payNow: (orderId) =>api.post("/order/payment",{id:orderId})
+
+  payNow: (orderId) => api.post("/order/payment", { id: orderId }),
 };

@@ -1,17 +1,13 @@
-// TODO:check before deploy
 import { useEffect, useState } from "react";
 import { aiAPI, productAPI } from "../../../services/apiHelpers";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { AlertCircle, Search } from "lucide-react";
-import { GoArrowDownRight, GoArrowRight, GoArrowUpRight, GoCheck } from "react-icons/go";
+import { AlertCircle, Search, Sparkles, ArrowRight } from "lucide-react";
+import ProductCard from "../../components/ProductCard";
 
 export default function HomePage() {
   const navigate = useNavigate();
 
-  // -----------------------------
-  // STATE
-  // -----------------------------
   const [aiRecommendations, setAiRecommendations] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -19,23 +15,14 @@ export default function HomePage() {
   const [loadingAI, setLoadingAI] = useState(false);
   const [loadingSearch, setLoadingSearch] = useState(false);
 
-  // -----------------------------
-  // FETCH RECOMMENDATIONS ON LANDING (NON-AI)
-  // -----------------------------
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
         setLoadingAI(true);
         const products = await aiAPI.getRecommendations();
-        setAiRecommendations(products.data.products);
-        console.log(products)
-
-      // eslint-disable-next-line no-unused-vars
-      } catch (err) {
-        toast.error(
-            "Failed to load recommendations"
-        );
-
+        setAiRecommendations(products.data?.products || []);
+      } catch {
+        toast.error("Failed to load recommendations");
       } finally {
         setLoadingAI(false);
       }
@@ -44,37 +31,21 @@ export default function HomePage() {
     fetchRecommendations();
   }, []);
 
-  // -----------------------------
-  // SEARCH HANDLER (AI vs MONGO)
-  // -----------------------------
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-
-    const wordCount = searchQuery.trim().split(/\s+/).length;
 
     try {
       setLoadingSearch(true);
       setSearchResults([]);
 
-      let res;
-
-      // > 3 words → AI search
-      if (wordCount > 3) {
-        res = await productAPI.aiSearch(searchQuery);
-      }
-      // ≤ 3 words → normal Mongo search
-      else {
-        res = await productAPI.aiSearch(searchQuery);
-        console.log(res)
-      }
-
+      const res = await productAPI.aiSearch(searchQuery.trim());
       const products =
         res.data?.products && Array.isArray(res.data.products)
           ? res.data.products
           : Array.isArray(res.data)
-          ? res.data
-          : [];
+            ? res.data
+            : [];
 
       setSearchResults(products);
     } catch (err) {
@@ -86,97 +57,77 @@ export default function HomePage() {
     }
   };
 
-  // -----------------------------
-  // PRODUCT CARD (NO IMAGE)
-  // -----------------------------
-  const ProductCard = ({ product }) => (
-    <div
-      onClick={() => navigate(`/product/${product._id}`)}
-      className="
-      group
-      rounded-2xl
-      p-5
-      bg-white
-      border border-gray-100
-      shadow-sm
-      hover:shadow-xl
-      transition-all
-      duration-300
-      cursor-pointer
-      hover:-translate-y-1
-    "
-    >
-      <h3 className="font-semibold text-gray-900 text-base leading-snug group-hover:text-blue-600 transition-colors">
-        {product.name}
-      </h3>
-
-      <p className="text-sm text-gray-600 mt-2 line-clamp-2 leading-relaxed">
-        {product.desc}
-      </p>
-
-      <div className="mt-5 flex justify-between items-center">
-        <span className="font-bold text-lg text-blue-600">
-          ${Number(product.price).toFixed(2)}
-        </span>
-
-        <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
-          Stock: {product.quantity}
-        </span>
-      </div>
-    </div>
-  );
-
-
-  // -----------------------------
-  // UI
-  // -----------------------------
   return (
-    <div className="min-h-screen pt-4 bg-gray-100">
-      {/* ================= HERO ================= */}
-      <section className="bg-gradient-to-r from-blue-600 to-violet-900 text-white py-20 animate-fade-in">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Smart Shopping, Simplified
+    <div className="min-h-screen bg-slate-50">
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/30 via-transparent to-transparent" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-indigo-200 mb-6">
+            <Sparkles className="h-3.5 w-3.5" />
+            AI-assisted discovery
+          </div>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+            Smart shopping, simplified
           </h1>
-          <p className="text-lg text-blue-100 mb-10">
-            Describe what you need. Let AI do the thinking.
+          <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-10">
+            Describe what you need in plain language. We search the catalog and
+            match intent—not just keywords.
           </p>
 
           <form
             onSubmit={handleSearch}
-            className="max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-xl flex items-center gap-2 px-3 py-2"
+            className="max-w-2xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl bg-white/10 p-2 backdrop-blur-md border border-white/10"
           >
-            <Search size={18} className="text-white" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="e.g. cheap running shoes for men"
-              className="flex-1 bg-transparent px-3 py-2 text-white placeholder:text-blue-200 focus:outline-none"
-            />
+            <div className="flex flex-1 items-center gap-2 px-3 min-h-[48px]">
+              <Search size={20} className="text-indigo-200 shrink-0" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="e.g. wireless headphones under fifty dollars"
+                className="flex-1 bg-transparent text-white placeholder:text-slate-400 focus:outline-none text-base"
+              />
+            </div>
             <button
               type="submit"
-              className="bg-black px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition"
+              disabled={loadingSearch}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-slate-900 px-6 py-3 text-sm font-semibold hover:bg-slate-100 disabled:opacity-60 transition-colors"
             >
-              Search
+              {loadingSearch ? "Searching…" : "Search"}
+              <ArrowRight className="h-4 w-4 sm:hidden" />
             </button>
           </form>
-
-          {loadingSearch && (
-            <p className="mt-4 text-sm text-blue-100">
-              Searching intelligently…
-            </p>
-          )}
+          <p className="mt-4 text-sm text-slate-400">
+            Short phrases use quick search; longer descriptions use AI routing.
+          </p>
         </div>
       </section>
 
-      {/* ================= CONTENT ================= */}
-      <div className="max-w-7xl mx-auto px-4 py-14">
-        {/* -------- SEARCH RESULTS -------- */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         {searchResults.length > 0 && (
           <>
-            <h2 className="text-2xl font-semibold mb-6">Search Results</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                  Search results
+                </h2>
+                <p className="text-slate-600 text-sm mt-1">
+                  {searchResults.length} item{searchResults.length !== 1 ? "s" : ""}{" "}
+                  found
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchResults([]);
+                  setSearchQuery("");
+                }}
+                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {searchResults.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
@@ -184,49 +135,80 @@ export default function HomePage() {
           </>
         )}
 
-        {/* -------- EMPTY SEARCH -------- */}
         {!loadingSearch && searchQuery && searchResults.length === 0 && (
-          <p className="text-center text-gray-500 mt-12">
-            No products matched your search.
-          </p>
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm mb-12">
+            <p className="text-slate-600 mb-4">
+              No products matched your search. Try the full{" "}
+              <Link
+                to="/product"
+                className="font-medium text-slate-900 underline underline-offset-4"
+              >
+                shop
+              </Link>{" "}
+              or rephrase your query.
+            </p>
+          </div>
         )}
 
-        {/* -------- RECOMMENDATIONS -------- */}
         {searchResults.length === 0 && (
           <>
-            <div className="flex items-center justify-between mb-6 mt-8">
-              <h2 className="text-2xl font-semibold">Recommended for You</h2>
-              <span className="text-sm text-gray-500">Popular picks</span>
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                  Recommended for you
+                </h2>
+                <p className="text-slate-600 text-sm mt-1">
+                  Based on your activity and what shoppers like you viewed
+                </p>
+              </div>
+              <Link
+                to="/product"
+                className="hidden sm:inline-flex items-center text-sm font-medium text-slate-900 hover:text-slate-600"
+              >
+                Browse all
+                <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
             </div>
 
             {loadingAI ? (
-              <p className="text-gray-500">Loading recommendations…</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {aiRecommendations.length === 0 ? (
-                  <div className="min-h-screen col-span-4 bg-gradient-to-b from-gray-50 to-white py-8">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                      <div className="text-center flex flex-col  py-12">
-                        <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" />
-                        <h2 className="text-2xl font-bold text-gray-800 mb-2">
-                          Failed to Load Recommendations
-                        </h2>
-                        <p className="text-gray-600 mb-6">
-                          There are no recommended products try after{" "}
-                          <strong>Purchasing Some products</strong>
-                        </p> 
-                        <button onClick={()=>navigate(`/product`)} className="flex bg-blue-500 text-2xl hover:bg-blue-400 rounded-lg text-white/90 px-3 py-2 justify-center self-center">
-                        Visit Products
-                        <GoArrowUpRight size={40}/>
-                        </button>
-                      </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-slate-200 bg-white overflow-hidden animate-pulse"
+                  >
+                    <div className="h-72 bg-slate-200" />
+                    <div className="p-4 space-y-3">
+                      <div className="h-5 bg-slate-200 rounded w-4/5" />
+                      <div className="h-4 bg-slate-200 rounded w-1/2" />
                     </div>
                   </div>
-                ) : (
-                  aiRecommendations.map((product) => (
-                    <ProductCard key={product._id} product={product} />
-                  ))
-                )}
+                ))}
+              </div>
+            ) : aiRecommendations.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 md:p-14 text-center shadow-sm">
+                <AlertCircle className="h-14 w-14 text-amber-500 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-slate-900 mb-2">
+                  No personalized picks yet
+                </h3>
+                <p className="text-slate-600 max-w-md mx-auto mb-8">
+                  Recommendations improve as you browse and order. Explore the
+                  catalog to get started.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/product")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white px-6 py-3 text-sm font-medium hover:bg-slate-800 transition-colors"
+                >
+                  Shop now
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {aiRecommendations.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
               </div>
             )}
           </>

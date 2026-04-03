@@ -160,16 +160,15 @@ export default function ProfilePage() {
       day: "numeric",
     });
   };
- console.log((user));
   return (
-    <div className="min-h-screen pt-25 bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">My Account</h1>
-              <p className="text-gray-600 mt-2">
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">My account</h1>
+              <p className="text-slate-600 mt-2">
                 Manage your profile, orders, and settings
               </p>
             </div>

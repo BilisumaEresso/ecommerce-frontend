@@ -6,15 +6,55 @@ import toast from "react-hot-toast";
 
 const AuthContext = createContext();
 
+function normalizeUser(u) {
+  if (!u) return null;
+  return {
+    id: u.id || u._id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    createdAt: u.createdAt,
+  };
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem("user");
-    return stored ? JSON.parse(stored) : null;
+    try {
+      const stored = localStorage.getItem("user");
+      if (!stored || stored === "undefined") return null;
+      return JSON.parse(stored);
+    } catch {
+      return null;
+    }
   });
 
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [token, setToken] = useState(() => {
+    const t = localStorage.getItem("token");
+    return t && t !== "undefined" ? t : null;
+  });
+
   const [loading, setLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(!!token);
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    !!localStorage.getItem("token")
+  );
+
+  const fetchUserProfile = async () => {
+    try {
+      const res = await authAPI.getProfile();
+      if (res.data?.status && res.data.user) {
+        const normalized = normalizeUser(res.data.user);
+        setUser(normalized);
+        setUserData(normalized);
+        return { success: true, user: normalized };
+      }
+      return { success: false, message: res.data?.message || "Unknown error" };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || err.message,
+      };
+    }
+  };
 
   const login = async (email, password) => {
     try {
@@ -26,15 +66,14 @@ export const AuthProvider = ({ children }) => {
         return { success: false, message: res.data.message };
       }
 
-      const { token, user } = res.data;
+      const { token: nextToken, user: nextUser } = res.data;
 
-      // store token
-      localStorage.setItem("token", token);
-      setToken(token);
+      localStorage.setItem("token", nextToken);
+      setToken(nextToken);
 
-      // store user
-      setUser(user);
-      setUserData(user);
+      const normalized = normalizeUser(nextUser);
+      setUser(normalized);
+      setUserData(normalized);
 
       setIsAuthenticated(true);
 
@@ -42,7 +81,7 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       return {
         success: false,
-        message: err.response?.data?.message
+        message: err.response?.data?.message,
       };
     } finally {
       setLoading(false);
@@ -59,19 +98,18 @@ export const AuthProvider = ({ children }) => {
         return { success: false, message: res.data.message };
       }
 
-      const { token, user } = res.data;
+      const { token: nextToken, user: nextUser } = res.data;
 
-      // store token
-      localStorage.setItem("token", token);
-      setToken(token);
+      localStorage.setItem("token", nextToken);
+      setToken(nextToken);
 
-      // store user
-      setUser(user);
-      setUserData(user);
+      const normalized = normalizeUser(nextUser);
+      setUser(normalized);
+      setUserData(normalized);
 
       setIsAuthenticated(true);
 
-      return { success: true,message:res.data.message };
+      return { success: true, message: res.data.message };
     } catch (err) {
       return {
         success: false,
@@ -82,13 +120,51 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async (profileData) => {
+    try {
+      const res = await authAPI.updateProfile(profileData);
+      if (!res.data?.status) {
+        return { success: false, message: res.data?.message || "Update failed" };
+      }
+      if (res.data.token) {
+        localStorage.setItem("token", res.data.token);
+        setToken(res.data.token);
+      }
+      await fetchUserProfile();
+      return { success: true, message: res.data.message };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || err.message,
+      };
+    }
+  };
+
+  const changePassword = async (oldPassword, newPassword) => {
+    try {
+      const res = await authAPI.changePassword({ oldPassword, newPassword });
+      if (!res.data?.status) {
+        return {
+          success: false,
+          message: res.data?.message || "Password change failed",
+        };
+      }
+      return { success: true, message: res.data.message };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || err.message,
+      };
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setUser(null);
     setToken(null);
     setIsAuthenticated(false);
-    toast.success("Logged out successfully")
+    toast.success("Logged out successfully");
   };
 
   return (
@@ -98,9 +174,14 @@ export const AuthProvider = ({ children }) => {
         token,
         loading,
         isAuthenticated,
+        isSeller: user?.role === 2,
+        isAdmin: user?.role === 3,
         login,
         signup,
         logout,
+        updateProfile,
+        changePassword,
+        fetchUserProfile,
       }}
     >
       {children}

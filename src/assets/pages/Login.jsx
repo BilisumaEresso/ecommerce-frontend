@@ -18,7 +18,13 @@ export default function Login() {
   const location = useLocation();
 
   // Where the user was trying to go before login
-  const redirectTo = location.state?.from || "/";
+  const from = location.state?.from;
+  const redirectTo =
+    typeof from === "string"
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : "/";
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -73,7 +79,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center pt-20 justify-center bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 px-6">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-b from-slate-100 via-white to-slate-100 px-4 py-12">
       <div className="w-full max-w-md bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-white/20">
         {/* Header */}
         <div className="p-1 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-t-2xl">

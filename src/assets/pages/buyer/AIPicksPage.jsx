@@ -33,7 +33,6 @@ const AIPicksPage = () => {
     try {
       setRecommendations((prev) => ({ ...prev, loading: true, error: null }));
       const response = await aiAPI.getRecommendations();
-      console.log(response.data.products)
       if (response.data.status) {
         setRecommendations({
           products: response.data.products,
@@ -90,28 +89,23 @@ const AIPicksPage = () => {
 
   if (recommendations.loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-8">
+      <div className="min-h-screen bg-slate-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Skeleton Header */}
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-2"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
-
-            {/* Skeleton Filters */}
+            <div className="h-8 bg-slate-200 rounded-lg w-1/4 mb-2" />
+            <div className="h-4 bg-slate-200 rounded-lg w-1/2 mb-8" />
             <div className="flex flex-wrap gap-4 mb-8">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-10 bg-gray-200 rounded-lg w-32"></div>
+                <div key={i} className="h-10 bg-slate-200 rounded-lg w-32" />
               ))}
             </div>
-
-            {/* Skeleton Products */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="bg-white rounded-xl shadow p-4">
-                  <div className="h-48 bg-gray-200 rounded-lg mb-4"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2 w-3/4"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-4">
+                  <div className="h-48 bg-slate-200 rounded-xl mb-4" />
+                  <div className="h-4 bg-slate-200 rounded mb-2" />
+                  <div className="h-4 bg-slate-200 rounded mb-2 w-3/4" />
+                  <div className="h-4 bg-slate-200 rounded w-1/2" />
                 </div>
               ))}
             </div>
@@ -123,7 +117,7 @@ const AIPicksPage = () => {
 
   if (recommendations.error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-8">
+      <div className="min-h-screen bg-slate-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-12">
             <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" />
@@ -145,10 +139,9 @@ const AIPicksPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b pt-15 from-gray-50 to-white">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-slate-50">
+      <div className="bg-gradient-to-br from-indigo-700 via-violet-700 to-indigo-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
           <div className="flex items-center mb-4">
             <Sparkles className="h-8 w-8 mr-3" />
             <h1 className="text-3xl md:text-4xl font-bold">
@@ -197,8 +190,9 @@ const AIPicksPage = () => {
             )}
 
             <button
+              type="button"
               onClick={fetchRecommendations}
-              className="ml-auto px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg flex items-center transition-colors"
+              className="ml-auto inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/15 px-4 py-2.5 text-sm font-medium hover:bg-white/25 transition-colors"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
@@ -207,7 +201,7 @@ const AIPicksPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
         {/* Filter Chips */}
         <div className="flex flex-wrap gap-3 mb-8">
           <button className="px-4 py-2 bg-indigo-600 text-white rounded-full flex items-center">
@@ -240,10 +234,10 @@ const AIPicksPage = () => {
               Your Personalized Selection
             </h2>
             <Link
-              to="/products"
-              className="text-indigo-600 hover:text-indigo-800 flex items-center"
+              to="/product"
+              className="text-indigo-600 hover:text-indigo-800 flex items-center font-medium"
             >
-              View All Products
+              View all products
               <ChevronRight className="h-4 w-4 ml-1" />
             </Link>
           </div>
@@ -325,8 +319,8 @@ const AIPicksPage = () => {
                 personalized AI recommendations.
               </p>
               <Link
-                to="/products"
-                className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 inline-flex items-center"
+                to="/product"
+                className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 inline-flex items-center font-medium"
               >
                 <ShoppingBag className="h-4 w-4 mr-2" />
                 Browse Products

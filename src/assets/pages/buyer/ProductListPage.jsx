@@ -1,6 +1,5 @@
-// TODO : done with Product list
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Filter,
@@ -9,27 +8,26 @@ import {
   Tag,
   DollarSign,
   Calendar,
-  TrendingUp,
   Star,
   ShoppingCart,
-  Heart,
-  Eye,
   ChevronRight,
   Sliders,
   RefreshCw,
   Package,
-  Clock,
   ArrowUpDown,
   Grid,
   List,
   Zap,
 } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { categoryAPI, productAPI } from "../../../services/apiHelpers";
+import { categoryAPI, productAPI, cartAPI } from "../../../services/apiHelpers";
 import { debounce } from "lodash";
 import toast from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
 
 const ProductListPage = () => {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -71,19 +69,20 @@ const ProductListPage = () => {
     inStockOnly,
     ratingFilter,
     products,
+    aiSearchResult,
+    aiSearchEnabled,
   ]);
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
       const response = await productAPI.getAll();
-      console.log(response);
       if (response.data.status) {
         setProducts(response.data.products);
         setFilteredProducts(response.data.products);
       }
     } catch (err) {
-      toast.error(err);
+      toast.error(err.response?.data?.message || err.message || "Load failed");
       console.error(err);
     } finally {
       setLoading(false);
@@ -98,7 +97,7 @@ const ProductListPage = () => {
         setCategories(response.data.categories);
       }
     } catch (err) {
-      toast.error(err);
+      toast.error(err.response?.data?.message || err.message || "Load failed");
     }
   };
 
@@ -111,9 +110,7 @@ const ProductListPage = () => {
 
       try {
         setIsAiSearching(true);
-        const response = await productAPI.aiSearch(
-          `/products/ai-search?q=${encodeURIComponent(query)}`
-        );
+        const response = await productAPI.aiSearch(query);
 
         if (response.data) {
           setAiSearchResult({
@@ -129,7 +126,9 @@ const ProductListPage = () => {
           }
         }
       } catch (err) {
-        toast.error("AI Search failed:", err);
+        toast.error(
+          err.response?.data?.message || err.message || "AI search failed"
+        );
       } finally {
         setIsAiSearching(false);
       }
@@ -300,87 +299,123 @@ const ProductListPage = () => {
 
   if (loading && products.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-slate-50">
+        <div className="h-48 animate-pulse bg-slate-200/80" />
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-8 lg:flex-row">
+            <div className="hidden w-80 shrink-0 animate-pulse rounded-2xl bg-slate-200/90 lg:block lg:h-[520px]" />
+            <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div
+                  key={i}
+                  className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                >
+                  <div className="aspect-[4/5] bg-slate-200" />
+                  <div className="space-y-2 p-4">
+                    <div className="h-4 rounded bg-slate-200" />
+                    <div className="h-4 w-2/3 rounded bg-slate-200" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pt-10 bg-gradient-to-b from-gray-50 to-white">
-      {/* Hero Section with Search */}
-      <div className="bg-gradient-to-r from-blue-600 to-violet-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Discover Amazing Products
+    <div className="min-h-screen bg-slate-50">
+      <section className="relative overflow-hidden border-b border-slate-800/20 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 60% at 50% -30%, rgba(99,102,241,0.35), transparent 55%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300/90">
+            Catalog
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            Shop all products
           </h1>
-          <p className="text-xl text-blue-100 mb-8">
-            AI-powered search helps you find exactly what you're looking for
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Filter by category and price, sort results, or type a detailed phrase
+            for AI-assisted search.
           </p>
 
-          {/* Main Search Bar */}
-          <div className="max-w-3xl mx-auto">
-            <div className="relative">
-              <div className="flex items-center bg-linear-to-r from-blue-400 to-black/50 backdrop-blur-sm border border-white/20 rounded-xl overflow-hidden">
-                <div className="pl-4">
-                  <Search className="h-5 w-5 text-white/70" />
-                </div>
+          <div className="mt-8 max-w-3xl">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+              <div className="flex min-h-[52px] flex-1 items-center gap-3 rounded-2xl border border-white/10 bg-white px-4 py-2 shadow-lg shadow-black/20">
+                <Search
+                  className="h-5 w-5 shrink-0 text-slate-400"
+                  strokeWidth={2}
+                  aria-hidden
+                />
                 <input
-                  type="text"
+                  type="search"
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  placeholder="Describe what you're looking for... (e.g., 'comfortable running shoes under $100')"
-                  className="w-full px-4 py-4 bg-transparent text-white placeholder-white/70 focus:outline-none"
+                  placeholder="Search products or describe what you need…"
+                  className="min-w-0 flex-1 border-0 bg-transparent py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
                 />
-                {searchQuery && (
+                {searchQuery ? (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="px-4 text-white/70 rounded-lg hover:text-white"
+                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    aria-label="Clear search"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-5 w-5" strokeWidth={2} />
                   </button>
-                )}
-                {/* FIXME:ai search not working */}
-                <button
-                  onClick={() => performAiSearch(searchQuery)}
-                  disabled={!searchQuery || isAiSearching}
-                  className={`px-6 py-4 rounded-lg flex items-center ${
-                    aiSearchEnabled
-                      ? "bg-gradient-to-r from-blue-500 to-black"
-                      : "bg-black/20 hover:bg-white/30"
-                  } transition-colors disabled:opacity-50`}
-                >
-                  <Sparkles className="h-5 w-5 mr-2" />
-                  {isAiSearching ? "Searching..." : "Search"}
-                </button>
+                ) : null}
               </div>
-
-              {/* AI Search Status */}
-              {aiSearchEnabled && (
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="flex items-center text-sm">
-                    <Sparkles className="h-4 w-4 mr-2 text-purple-300" />
-                    <span>AI Search Enabled</span>
-                    {aiSearchResult?.strategy && (
-                      <span className="ml-4 px-2 py-1 bg-purple-500/20 text-purple-300 rounded text-xs">
-                        {aiSearchResult.strategy}
-                      </span>
-                    )}
-                  </div>
-                  {isAiSearching && (
-                    <div className="flex items-center text-sm">
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      Analyzing your query...
-                    </div>
-                  )}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => performAiSearch(searchQuery)}
+                disabled={!searchQuery.trim() || isAiSearching}
+                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-6 text-sm font-semibold text-slate-900 shadow-lg transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isAiSearching ? (
+                  <RefreshCw className="h-5 w-5 animate-spin" strokeWidth={2} />
+                ) : (
+                  <Sparkles className="h-5 w-5 text-indigo-600" strokeWidth={2} />
+                )}
+                {isAiSearching ? "Searching…" : "Search"}
+              </button>
             </div>
+
+            {aiSearchEnabled ? (
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-indigo-200">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1">
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
+                  AI search (4+ words)
+                </span>
+                {aiSearchResult?.strategy ? (
+                  <span className="rounded-full bg-indigo-500/30 px-2.5 py-0.5 text-xs font-medium text-indigo-100">
+                    {aiSearchResult.strategy}
+                  </span>
+                ) : null}
+                {isAiSearching ? (
+                  <span className="inline-flex items-center gap-2 text-indigo-200/90">
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    Analyzing…
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-slate-400">
+                Short queries use instant text match; longer phrases trigger AI
+                routing.
+              </p>
+            )}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Filters Sidebar */}
           <div
@@ -907,7 +942,8 @@ const ProductListPage = () => {
 // Product List Item Component for List View
 const ProductListItem = ({ product }) => {
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const mainImage = product.photo?.[0]?.signedUrl || "/api/placeholder/400/300";
+  const mainImage =
+    product.photo?.[0]?.signedUrl || "/placeholder-product.svg";
 
   return (
     <Link to={`/product/${product._id}`}>

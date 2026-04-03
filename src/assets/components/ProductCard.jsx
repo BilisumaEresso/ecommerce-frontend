@@ -12,7 +12,7 @@ const ProductCard = ({ product, badge }) => {
   const imageUrl =
     product?.photo?.length > 0
       ? product.photo[0].signedUrl
-      : "/placeholder.png"; // optional fallback
+      : "/placeholder-product.svg";
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
@@ -31,10 +31,10 @@ const ProductCard = ({ product, badge }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition">
+    <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-slate-300/80 transition-all duration-300">
       <div
         onClick={() => navigate(`/product/${product._id}`)}
-        className="h-80 flex items-center justify-center cursor-pointer bg-gray-100 p-3 relative"
+        className="h-72 flex items-center justify-center cursor-pointer bg-slate-50 p-3 relative"
       >
         <img
           src={imageUrl}
@@ -43,14 +43,16 @@ const ProductCard = ({ product, badge }) => {
         />
 
         {badge && (
-          <span className="absolute top-3 left-3 bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded">
+          <span className="absolute top-3 left-3 bg-amber-400 text-amber-950 text-xs font-semibold px-2.5 py-1 rounded-md shadow-sm">
             {badge}
           </span>
         )}
       </div>
 
       <div className="p-4 flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-gray-800">{product.name}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 line-clamp-2 leading-snug">
+          {product.name}
+        </h2>
 
         {/* Rating */}
         <div className="flex items-center gap-1">
@@ -69,7 +71,7 @@ const ProductCard = ({ product, badge }) => {
         </div>
 
         {/* Price */}
-        <div className="text-lg font-bold text-gray-900">
+        <div className="text-lg font-bold text-slate-900">
           ${Number(product.price).toFixed(2)}
         </div>
 
@@ -79,9 +81,13 @@ const ProductCard = ({ product, badge }) => {
         )}
 
         <button
-          onClick={handleAddToCart}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleAddToCart();
+          }}
           disabled={product.quantity === 0}
-          className="mt-2 bg-black text-white py-2 rounded hover:bg-gray-800 disabled:bg-gray-400"
+          className="mt-2 w-full bg-slate-900 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           Add to Cart
         </button>

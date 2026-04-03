@@ -165,22 +165,25 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex justify-between items-start">
+        <div className="mb-8 md:mb-10">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">
-                Super Admin Dashboard
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Administration
+              </p>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                Platform overview
               </h1>
-              <p className="text-gray-600 mt-2">
-                Welcome, {user?.name}. Manage the entire platform.
+              <p className="text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                Welcome, {user?.name}. High-level metrics and activity (demo data
+                until live APIs are connected).
               </p>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-purple-100 text-purple-800 rounded-lg font-semibold">
-              <Shield size={20} />
-              <span>Super Admin</span>
+            <div className="inline-flex items-center gap-2 self-start rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-violet-900 font-semibold text-sm">
+              <Shield size={18} />
+              Super admin
             </div>
           </div>
         </div>

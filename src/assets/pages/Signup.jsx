@@ -107,7 +107,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center pt-20 justify-center bg-gradient-to-br from-gray-50 via-pink-50 to-purple-50 px-6 py-8">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-b from-slate-100 via-white to-indigo-50/30 px-4 py-10 md:py-12">
       <div className="w-full max-w-2xl bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-white/20">
         {/* Header */}
         <div className="p-1 bg-gradient-to-r from-pink-100 via-purple-100 to-blue-100 rounded-t-2xl">

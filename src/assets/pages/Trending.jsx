@@ -29,8 +29,8 @@ const TrendingPage = () => {
     try {
       setLoading(true);
       const [trendsResponse, productsResponse] = await Promise.all([
-        aiAPI.getTrends("/ai/trends"),
-        productAPI.getAll("/products"),
+        aiAPI.getTrends(),
+        productAPI.getAll(),
       ]);
 
       if (trendsResponse.data.status) {
@@ -93,7 +93,7 @@ const TrendingPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-8">
+      <div className="min-h-screen bg-slate-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="animate-pulse">
             <div className="h-10 bg-gray-200 rounded w-1/3 mb-6"></div>
@@ -116,44 +116,43 @@ const TrendingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r pt-15 from-orange-500 to-red-500 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center mb-4">
-            <Flame className="h-8 w-8 mr-3" />
-            <h1 className="text-3xl md:text-4xl font-bold">
-              What's Trending Now
+    <div className="min-h-screen bg-slate-50">
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(ellipse_at_80%_20%,_rgba(249,115,22,0.15),transparent_50%)]" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <Flame className="h-8 w-8 text-orange-400" aria-hidden />
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+              What&apos;s trending now
             </h1>
           </div>
-          <p className="text-lg text-orange-100 mb-6 max-w-2xl">
-            Discover the hottest products and categories based on real-time AI
-            analysis of market trends and user behavior.
+          <p className="text-lg text-slate-300 mb-8 max-w-2xl leading-relaxed">
+            Hottest categories and signals from AI trend analysis—then jump
+            straight into the catalog.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="px-4 py-2 bg-white/20 rounded-full flex items-center">
-              <BarChart3 className="h-4 w-4 mr-2" />
-              <span>Powered by AI Trend Analysis</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm">
+              <BarChart3 className="h-4 w-4 shrink-0" />
+              AI trend signals
             </div>
-
-            <div className="text-sm text-orange-200 flex items-center">
-              <Clock className="h-3 w-3 mr-1" />
-              Updated daily
+            <div className="text-sm text-slate-400 inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              Refreshed on demand
             </div>
-
             <button
+              type="button"
               onClick={fetchTrends}
-              className="ml-auto px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg flex items-center transition-colors"
+              className="ml-auto inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium hover:bg-white/15 transition-colors"
             >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh Trends
+              <RefreshCw className="h-4 w-4" />
+              Refresh
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
         {/* Time Range Selector */}
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-gray-700 mb-4">
@@ -432,10 +431,10 @@ const TrendingPage = () => {
                     ))}
 
                     <Link
-                      to="/products?sortBy=popular"
+                      to="/product"
                       className="block w-full py-3 text-center text-orange-600 hover:text-orange-800 font-medium border border-orange-200 rounded-lg hover:bg-orange-50 transition-colors"
                     >
-                      View All Trending Products
+                      View all products
                     </Link>
                   </div>
                 ) : (

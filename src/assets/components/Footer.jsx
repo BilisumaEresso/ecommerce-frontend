@@ -1,32 +1,49 @@
-// src/components/Footer.jsx
-// TODO:added good footer
+import { Link } from "react-router-dom";
 import logo from "../images/logo.png";
 import { Twitter, Facebook, Instagram, Mail } from "lucide-react";
 import { FiGithub } from "react-icons/fi";
+import toast from "react-hot-toast";
 
 const Footer = () => {
-  return (
-    <footer className="bg-gray-50 mt-32 relative">
-      {/* Newsletter Card */}
-      <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-full max-w-6xl px-6">
-        <div className="bg-black grid gap-8 py-10 px-6 md:grid-cols-[2fr_1fr] rounded-xl shadow-lg">
-          <h1 className="text-2xl md:text-3xl font-bold text-white leading-snug">
-            THE BEST SHOPPING PLATFORM FOR CUSTOMERS & SELLERS
-          </h1>
+  const handleNewsletter = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const email = String(fd.get("email") || "").trim();
+    if (!email) {
+      toast.error("Please enter an email address");
+      return;
+    }
+    toast.success("Thanks — you’re on the list (demo)");
+    e.currentTarget.reset();
+  };
 
-          <form className="flex flex-col gap-3 md:justify-end">
-            <div className="bg-white flex items-center px-4 py-2 rounded-full">
-              <Mail className="text-gray-400" size={18} />
+  return (
+    <footer className="bg-slate-50 border-t border-slate-200/80 mt-28 relative">
+      {/* Newsletter Card */}
+      <div className="absolute -top-24 sm:-top-28 left-1/2 -translate-x-1/2 w-full max-w-6xl px-4 sm:px-6">
+        <div className="bg-slate-900 grid gap-8 py-10 px-6 md:grid-cols-[2fr_1fr] rounded-2xl shadow-xl border border-slate-800">
+          <h2 className="text-2xl md:text-3xl font-bold text-white leading-snug tracking-tight">
+            Built for buyers and sellers—with trends and AI discovery
+          </h2>
+
+          <form
+            onSubmit={handleNewsletter}
+            className="flex flex-col gap-3 md:justify-end"
+          >
+            <div className="bg-white flex items-center px-4 py-2.5 rounded-full border border-slate-200">
+              <Mail className="text-slate-400 shrink-0" size={18} />
               <input
+                name="email"
                 type="email"
-                placeholder="Enter your email..."
-                className="ml-2 w-full focus:outline-none text-sm"
+                autoComplete="email"
+                placeholder="Email for updates…"
+                className="ml-2 w-full focus:outline-none text-sm text-slate-900 placeholder:text-slate-400"
               />
             </div>
 
             <button
               type="submit"
-              className="bg-white rounded-full py-2 font-medium hover:bg-gray-200 transition mt-1"
+              className="bg-white text-slate-900 rounded-full py-2.5 text-sm font-semibold hover:bg-slate-100 transition-colors"
             >
               Subscribe
             </button>
@@ -35,13 +52,18 @@ const Footer = () => {
       </div>
 
       {/* Footer Content */}
-      <div className="max-w-7xl  mx-auto pt-48 pb-12 px-6 md:px-4">
-        <div className="grid gap-10  md:grid-cols-1 lg:grid-cols-5">
+      <div className="max-w-7xl mx-auto pt-40 sm:pt-44 pb-12 px-6 md:px-4">
+        <div className="grid gap-10 md:grid-cols-1 lg:grid-cols-5">
           {/* Brand */}
-          <div className="flex justify-center flex-col md:justify-end">
-            <img src={logo} alt="footer logo" className="w-50 mb-4 self-center md:self-start " />
-            <p className="text-gray-500 text-sm text-center md:text-left leading-relaxed">
-              Our company aims building seamless website for buyers and sellers powered with AI and provide trending products with fast delivery 
+          <div className="flex justify-center flex-col md:justify-end lg:col-span-1">
+            <img
+              src={logo}
+              alt=""
+              className="h-10 w-auto max-w-[180px] object-contain mb-4 self-center md:self-start"
+            />
+            <p className="text-slate-600 text-sm text-center md:text-left leading-relaxed">
+              A streamlined storefront for discovery, trends, and checkout—
+              tuned for real products and fast iteration.
             </p>
 
             <div className="flex self-center gap-3 mt-6">
@@ -65,109 +87,92 @@ const Footer = () => {
           </div>
 
           {/* Company */}
-          <div className="">
-            <h2 className="font-semibold mb-4">COMPANY</h2>
-            <ul className="space-y-2 text-gray-500 text-sm">
+          <div>
+            <h2 className="font-semibold text-slate-900 mb-4 text-sm tracking-wide uppercase">
+              Shop
+            </h2>
+            <ul className="space-y-2 text-slate-600 text-sm">
               <li>
-                <a href="/" className="hover:text-black transition">
-                  About
-                </a>
+                <Link to="/product" className="hover:text-slate-900 transition-colors">
+                  All products
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Features
-                </a>
+                <Link to="/trends" className="hover:text-slate-900 transition-colors">
+                  Trending
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Trends
-                </a>
+                <Link
+                  to="/ai-recommendation"
+                  className="hover:text-slate-900 transition-colors"
+                >
+                  AI picks
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Recommendations
-                </a>
+                <Link to="/my-orders" className="hover:text-slate-900 transition-colors">
+                  Orders
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Help */}
           <div>
-            <h2 className="font-semibold mb-4">HELP</h2>
-            <ul className="space-y-2 text-gray-500 text-sm">
+            <h2 className="font-semibold text-slate-900 mb-4 text-sm tracking-wide uppercase">
+              Sell
+            </h2>
+            <ul className="space-y-2 text-slate-600 text-sm">
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Support
-                </a>
+                <Link to="/seller" className="hover:text-slate-900 transition-colors">
+                  Seller dashboard
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Contact
-                </a>
+                <Link to="/add-product" className="hover:text-slate-900 transition-colors">
+                  Add a product
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a href="/" className="hover:text-black transition">
-                  Terms of Service
-                </a>
+                <Link to="/categories" className="hover:text-slate-900 transition-colors">
+                  Categories
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* FAQ */}
           <div>
-            <h2 className="font-semibold mb-4">FAQ</h2>
-            <ul className="space-y-2 text-gray-500 text-sm">
+            <h2 className="font-semibold text-slate-900 mb-4 text-sm tracking-wide uppercase">
+              Account
+            </h2>
+            <ul className="space-y-2 text-slate-600 text-sm">
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Ordering
-                </a>
+                <Link to="/login" className="hover:text-slate-900 transition-colors">
+                  Sign in
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Shipping
-                </a>
+                <Link to="/signup" className="hover:text-slate-900 transition-colors">
+                  Create account
+                </Link>
               </li>
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Returns
-                </a>
-              </li>
-              <li>
-                <a href="/" className="hover:text-black transition">
-                  Payments
-                </a>
+                <Link to="/profile" className="hover:text-slate-900 transition-colors">
+                  Profile
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Resources */}
           <div>
-            <h2 className="font-semibold mb-4">RESOURCES</h2>
-            <ul className="space-y-2 text-gray-500 text-sm">
+            <h2 className="font-semibold text-slate-900 mb-4 text-sm tracking-wide uppercase">
+              Admin
+            </h2>
+            <ul className="space-y-2 text-slate-600 text-sm">
               <li>
-                <a href="/" className="hover:text-black transition">
-                  Blog
-                </a>
-              </li>
-              <li>
-                <a href="/" className="hover:text-black transition">
-                  Docs
-                </a>
-              </li>
-              <li>
-                <a href="/" className="hover:text-black transition">
-                  API
-                </a>
-              </li>
-              <li>
-                <a href="/" className="hover:text-black transition">
-                  Community
-                </a>
+                <Link to="/admin" className="hover:text-slate-900 transition-colors">
+                  Dashboard
+                </Link>
               </li>
             </ul>
           </div>

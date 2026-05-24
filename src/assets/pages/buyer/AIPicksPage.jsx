@@ -20,12 +20,16 @@ import toast from "react-hot-toast";
 
 const AIPicksPage = () => {
   const [recommendations, setRecommendations] = useState({
-    products: [],
+    aiPicks: [],
+    systemPicks: [],
     strategy: "",
+    reason: "",
     confidence: 0,
     loading: true,
     error: null,
     lastUpdated: null,
+    nextRefresh: null,
+    message: ""
   });
   const { user } = useAuth();
 
@@ -35,16 +39,27 @@ const AIPicksPage = () => {
       const response = await aiAPI.getRecommendations();
       if (response.data.status) {
         setRecommendations({
-          products: response.data.products,
+          aiPicks: response.data.aiPicks || [],
+          systemPicks: response.data.systemPicks || [],
           strategy: response.data.strategy || "Personalized",
+          reason: response.data.reason || "",
           confidence: response.data.confidence || 0,
           loading: false,
           error: null,
           lastUpdated: response.data.updatedAt,
-          expiresAt:response.data.expiresAt
+          expiresAt: response.data.expiresAt,
+          nextRefresh: response.data.nextRefresh,
+          message: response.data.message || ""
         });
+      } else {
+        setRecommendations((prev) => ({
+          ...prev,
+          loading: false,
+          error: response.data.message || "No recommendations available",
+        }));
       }
     } catch (error) {
+      console.error("Fetch recommendations error:", error);
       toast.error("Failed to fetch recommendations");
       setRecommendations((prev) => ({
         ...prev,
@@ -58,10 +73,13 @@ const AIPicksPage = () => {
   useEffect(() => {
     if (user) {
       fetchRecommendations();
+    } else {
+      setRecommendations((prev) => ({ ...prev, loading: false }));
     }
   }, [user]);
-
+console.log(recommendations)
   const getStrategyIcon = (strategy) => {
+    if (!strategy) return <Sparkles className="h-4 w-4" />;
     switch (strategy.toLowerCase()) {
       case "popular":
         return <TrendingUp className="h-4 w-4" />;
@@ -75,6 +93,7 @@ const AIPicksPage = () => {
   };
 
   const getStrategyColor = (strategy) => {
+    if (!strategy) return "bg-indigo-100 text-indigo-700";
     switch (strategy.toLowerCase()) {
       case "popular":
         return "bg-orange-100 text-orange-700";
@@ -89,26 +108,24 @@ const AIPicksPage = () => {
 
   if (recommendations.loading) {
     return (
-      <div className="min-h-screen bg-slate-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-slate-200 rounded-lg w-1/4 mb-2" />
-            <div className="h-4 bg-slate-200 rounded-lg w-1/2 mb-8" />
-            <div className="flex flex-wrap gap-4 mb-8">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-10 bg-slate-200 rounded-lg w-32" />
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-4">
-                  <div className="h-48 bg-slate-200 rounded-xl mb-4" />
-                  <div className="h-4 bg-slate-200 rounded mb-2" />
-                  <div className="h-4 bg-slate-200 rounded mb-2 w-3/4" />
-                  <div className="h-4 bg-slate-200 rounded w-1/2" />
+      <div className="min-h-screen bg-white">
+        <div className="h-[400px] skeleton opacity-50" />
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap gap-4 mb-10">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-10 skeleton rounded-full w-32" />
+            ))}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+                <div className="aspect-4/5 skeleton" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 skeleton rounded w-3/4" />
+                  <div className="h-4 skeleton rounded w-1/2" />
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -139,50 +156,76 @@ const AIPicksPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="bg-gradient-to-br from-indigo-700 via-violet-700 to-indigo-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-          <div className="flex items-center mb-4">
-            <Sparkles className="h-8 w-8 mr-3" />
-            <h1 className="text-3xl md:text-4xl font-bold">
-              AI Picks Just For You
-            </h1>
+    <div className="min-h-screen bg-white">
+      <section className="relative overflow-hidden bg-slate-950 text-white min-h-[420px] flex items-center">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-[40%] -left-[10%] w-[70%] h-[80%] rounded-full bg-indigo-600/10 blur-[120px] animate-pulse" />
+          <div className="absolute -bottom-[40%] -right-[10%] w-[70%] h-[80%] rounded-full bg-purple-600/10 blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 w-full">
+          <div className="flex items-center gap-3 mb-6 animate-in fade-in slide-in-from-left-4 duration-700">
+            <Sparkles className="h-6 w-6 text-indigo-400" />
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300/90">
+              AI Intelligent Curation
+            </span>
           </div>
-          <p className="text-lg text-indigo-100 mb-6 max-w-2xl">
-            Personalized recommendations based on your preferences, browsing
-            history, and trending patterns.
+
+          <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-6 leading-tight animate-in fade-in slide-in-from-left-4 duration-700 delay-100">
+            AI Picks <br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-400 via-purple-400 to-pink-400">
+              Just For You
+            </span>
+          </h1>
+
+          <p className="text-lg md:text-xl text-slate-400 mb-10 max-w-2xl leading-relaxed font-medium animate-in fade-in slide-in-from-left-4 duration-700 delay-200">
+            Personalized recommendations based on your unique style,
+            browsing history, and real-time trending patterns.
           </p>
 
+          {recommendations.reason && (
+            <div className="mb-8 p-4 bg-white/5 border border-white/10 rounded-2xl max-w-2xl animate-in fade-in slide-in-from-left-4 duration-700 delay-250">
+              <p className="text-indigo-200 font-medium italic">
+                "{recommendations.reason}"
+              </p>
+            </div>
+          )}
+
           {/* Strategy Info */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
             <div
-              className={`px-4 py-2 rounded-full flex items-center ${getStrategyColor(
-                recommendations.strategy
-              )}`}
+              className={`glass-dark px-5 py-2.5 rounded-2xl flex items-center shadow-xl border border-white/10`}
             >
-              {getStrategyIcon(recommendations.strategy)}
-              <span className="ml-2 font-medium">
-                {recommendations.strategy} Picks
+              <div className="p-1.5 rounded-lg bg-indigo-500/20 mr-3">
+                {getStrategyIcon(recommendations.strategy)}
+              </div>
+              <span className="font-bold text-sm tracking-wide uppercase">
+                {recommendations.strategy} Optimization
               </span>
             </div>
 
-            <div className="flex items-center text-sm">
-              <div className="w-32 bg-white/20 rounded-full h-2 mr-3">
-                <div
-                  className="bg-green-400 h-full rounded-full"
-                  style={{ width: `${recommendations.confidence * 100}%` }}
-                ></div>
-              </div>
-              <span>
-                {(recommendations.confidence * 100).toFixed(0)}% Confidence
+            <div className="flex items-center gap-4 glass-dark px-5 py-2.5 rounded-2xl border border-white/10 shadow-xl">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                Confidence
               </span>
+              <div className="flex items-center gap-3">
+                <div className="w-24 bg-white/10 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-linear-to-r from-indigo-400 to-purple-400 h-full rounded-full transition-all duration-1000"
+                    style={{ width: `${recommendations.confidence * 100}%` }}
+                  />
+                </div>
+                <span className="text-sm font-black text-indigo-300">
+                  {(recommendations.confidence * 100).toFixed(0)}%
+                </span>
+              </div>
             </div>
 
             {recommendations.lastUpdated && (
-              <div className="text-sm text-indigo-200 flex items-center">
-                <Clock className="h-3 w-3 mr-1" />
-                Updated{" "}
-                {new Date(recommendations.lastUpdated).toLocaleTimeString([], {
+              <div className="text-xs font-bold text-slate-500 flex items-center uppercase tracking-widest">
+                <Clock className="h-3.5 w-3.5 mr-2 text-indigo-400" />
+                Updated {new Date(recommendations.lastUpdated).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -192,23 +235,23 @@ const AIPicksPage = () => {
             <button
               type="button"
               onClick={fetchRecommendations}
-              className="ml-auto inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/15 px-4 py-2.5 text-sm font-medium hover:bg-white/25 transition-colors"
+              className="ml-auto inline-flex items-center gap-2 rounded-2xl bg-white text-slate-950 px-6 py-3 text-sm font-black hover:bg-indigo-50 transition-all active:scale-95 shadow-lg"
             >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
+              <RefreshCw className={`h-4 w-4 ${recommendations.loading ? 'animate-spin' : ''}`} />
+              Re-generate
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         {/* Filter Chips */}
-        <div className="flex flex-wrap gap-3 mb-8">
-          <button className="px-4 py-2 bg-indigo-600 text-white rounded-full flex items-center">
+        <div className="flex flex-wrap gap-3 mb-12">
+          <button className="px-6 py-2.5 bg-slate-900 text-white rounded-full flex items-center font-bold text-sm shadow-lg shadow-slate-200">
             <Filter className="h-4 w-4 mr-2" />
-            All Recommendations
-            <span className="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-xs">
-              {recommendations.products.length}
+            All Picks
+            <span className="ml-3 bg-white/20 px-2 py-0.5 rounded-full text-[10px]">
+              {recommendations.aiPicks.length + recommendations.systemPicks.length}
             </span>
           </button>
 
@@ -220,159 +263,190 @@ const AIPicksPage = () => {
           ].map((filter) => (
             <button
               key={filter}
-              className="px-4 py-2 bg-white border border-gray-300 hover:border-indigo-300 hover:bg-indigo-50 rounded-full text-gray-700 hover:text-indigo-700 transition-colors"
+              className="px-6 py-2.5 bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 rounded-full text-slate-600 hover:text-indigo-600 font-bold text-sm transition-all shadow-sm"
             >
               {filter}
             </button>
           ))}
         </div>
 
-        {/* Products Section */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">
-              Your Personalized Selection
-            </h2>
-            <Link
-              to="/product"
-              className="text-indigo-600 hover:text-indigo-800 flex items-center font-medium"
-            >
-              View all products
-              <ChevronRight className="h-4 w-4 ml-1" />
-            </Link>
+        {/* AI Products Section */}
+        <div className="mb-20">
+          <div className="flex justify-between items-end mb-10">
+            <div>
+              <h2 className="text-3xl font-black text-slate-900 tracking-tight">
+                AI Personalized Picks
+              </h2>
+              <p className="text-slate-500 mt-1 font-medium italic">
+                Hand-picked by our AI based on your unique style
+              </p>
+            </div>
+            {recommendations.message && (
+              <span className="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-100">
+                {recommendations.message}
+              </span>
+            )}
           </div>
 
-          {recommendations.products.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {recommendations.products.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
-
-              {/* Stats */}
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-xl shadow border-l-4 border-indigo-500">
-                  <div className="flex items-center">
-                    <Star className="h-5 w-5 text-yellow-500 mr-3" />
-                    <div>
-                      <p className="text-sm text-gray-600">Average Rating</p>
-                      <p className="text-2xl font-bold text-gray-800">
-                        {(
-                          recommendations.products.reduce(
-                            (acc, p) => acc + (p.averageRating || 0),
-                            0
-                          ) / (recommendations.products.length || 1)
-                        ).toFixed(1)}
-                        <span className="text-sm text-gray-500"> / 5</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-xl shadow border-l-4 border-green-500">
-                  <div className="flex items-center">
-                    <ShoppingBag className="h-5 w-5 text-green-500 mr-3" />
-                    <div>
-                      <p className="text-sm text-gray-600">Avg Price</p>
-                      <p className="text-2xl font-bold text-gray-800">
-                        $
-                        {(recommendations.products.length > 0
-                          ? recommendations.products.reduce(
-                              (acc, p) => acc + Number(p.price || 0),
-                              0
-                            ) / recommendations.products.length
-                          : 0
-                        ).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-xl shadow border-l-4 border-purple-500">
-                  <div className="flex items-center">
-                    <Tag className="h-5 w-5 text-purple-500 mr-3" />
-                    <div>
-                      <p className="text-sm text-gray-600">Categories</p>
-                      <p className="text-2xl font-bold text-gray-800">
-                        {
-                          new Set(
-                            recommendations.products
-                              .map((p) => p.category?.name)
-                              .filter(Boolean)
-                          ).size
-                        }
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </>
+          {recommendations.aiPicks.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-8">
+              {recommendations.aiPicks.map((product) => (
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  badge="AI Pick"
+                />
+              ))}
+            </div>
           ) : (
-            <div className="text-center py-12">
-              <Sparkles className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                No Recommendations Yet
-              </h3>
-              <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                Start browsing products and making purchases to receive
-                personalized AI recommendations.
+            <div className="bg-slate-50 rounded-[32px] p-12 text-center border-2 border-dashed border-slate-200">
+              <Sparkles className="h-10 w-10 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-slate-600">No AI picks available yet</h3>
+              <p className="text-slate-400 text-sm max-w-xs mx-auto mt-2">
+                Keep shopping and interacting with the store to help the AI understand your style better!
               </p>
-              <Link
-                to="/product"
-                className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 inline-flex items-center font-medium"
-              >
-                <ShoppingBag className="h-4 w-4 mr-2" />
-                Browse Products
-              </Link>
             </div>
           )}
         </div>
 
-        {/* AI Explanation */}
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-8 border border-indigo-100">
-          <div className="flex items-start mb-4">
-            <Sparkles className="h-6 w-6 text-indigo-600 mr-3 mt-1" />
+        {/* System Recommendations Section */}
+        <div className="mb-20">
+          <div className="flex justify-between items-end mb-10">
             <div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">
-                How AI Recommendations Work
-              </h3>
-              <p className="text-gray-700">
-                Our AI analyzes your browsing history, purchase patterns, and
-                trending products to curate personalized recommendations just
-                for you. The system learns from your preferences and
-                continuously improves its suggestions.
+              <h2 className="text-3xl font-black text-slate-900 tracking-tight">
+                Trending & Popular
+              </h2>
+              <p className="text-slate-500 mt-1 font-medium italic">
+                Our most loved items across the platform
               </p>
+            </div>
+            <Link
+              to="/product"
+              className="group inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-bold text-sm"
+            >
+              Explore Full Catalog
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-8">
+            {recommendations.systemPicks.map((product) => (
+              <ProductCard
+                key={product._id}
+                product={product}
+                badge="Popular"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Stats - Modernized */}
+        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="glass p-8 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] mb-2">Curated Total</p>
+                <p className="text-4xl font-black text-slate-900">
+                  {recommendations.aiPicks.length + recommendations.systemPicks.length}
+                  <span className="text-lg text-slate-300 font-bold ml-1">Products</span>
+                </p>
+              </div>
+              <div className="p-3 bg-amber-50 rounded-2xl">
+                <Star className="h-6 w-6 text-amber-500 fill-amber-500" />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-indigo-600 font-bold text-lg mb-2">
-                1. Behavior Analysis
+                <div className="glass p-8 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] mb-2">Average Price</p>
+                      <p className="text-4xl font-black text-slate-900">
+                        $
+                        {( (recommendations.aiPicks.length + recommendations.systemPicks.length) > 0
+                          ? [...recommendations.aiPicks, ...recommendations.systemPicks].reduce(
+                              (acc, p) => acc + Number(p.price || 0),
+                              0
+                            ) / (recommendations.aiPicks.length + recommendations.systemPicks.length)
+                          : 0
+                        ).toFixed(0)}
+                      </p>
+                    </div>
+                    <div className="p-3 bg-green-50 rounded-2xl">
+                      <ShoppingBag className="h-6 w-6 text-green-600" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="glass p-8 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] mb-2">Variety</p>
+                      <p className="text-4xl font-black text-slate-900">
+                        {
+                          new Set(
+                            [...recommendations.aiPicks, ...recommendations.systemPicks]
+                              .map((p) => p.category?.name)
+                              .filter(Boolean)
+                          ).size
+                        }
+                        <span className="text-slate-300 font-bold ml-1 text-xs">Categories</span>
+                      </p>
+                    </div>
+                    <div className="p-3 bg-purple-50 rounded-2xl">
+                      <Tag className="h-6 w-6 text-purple-600" />
+                    </div>
+                  </div>
+          </div>
+        </div>
+
+        {/* AI Explanation Integrated Section */}
+        <div className="relative overflow-hidden bg-slate-950 rounded-[48px] p-10 md:p-16 text-white shadow-2xl">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/20 blur-[100px] -mr-48 -mt-48" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600/10 blur-[100px] -ml-48 -mb-48" />
+
+          <div className="relative flex flex-col md:flex-row items-center gap-12">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-black uppercase tracking-widest mb-6">
+                <Zap className="h-3 w-3" />
+                Powered by Neural Search
               </div>
-              <p className="text-sm text-gray-600">
-                Tracks your product views, wishlist additions, and purchase
-                history.
+              <h3 className="text-3xl md:text-4xl font-black mb-6 leading-tight">
+                How our AI <br />
+                <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-400 to-purple-400">curates your feed</span>
+              </h3>
+              <p className="text-slate-400 text-lg leading-relaxed font-medium mb-8">
+                Our intelligence engine analyzes millions of data points—from your interaction
+                velocity to community-wide trending signals—to predict exactly what you'll love next.
               </p>
+
+              <div className="flex items-center gap-6">
+                <div className="flex -space-x-3">
+                  {[1, 2, 3, 4].map(i => (
+                    <div key={i} className="w-10 h-10 rounded-full border-2 border-slate-950 bg-slate-800 flex items-center justify-center text-[10px] font-bold">
+                      {i === 4 ? '+10k' : `U${i}`}
+                    </div>
+                  ))}
+                </div>
+                <div className="text-sm font-bold text-slate-500">
+                  Trusted by thousands of shoppers
+                </div>
+              </div>
             </div>
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-indigo-600 font-bold text-lg mb-2">
-                2. Pattern Recognition
-              </div>
-              <p className="text-sm text-gray-600">
-                Identifies your preferences across categories, brands, and price
-                ranges.
-              </p>
-            </div>
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-indigo-600 font-bold text-lg mb-2">
-                3. Real-time Updates
-              </div>
-              <p className="text-sm text-gray-600">
-                Refreshes recommendations based on new trends and your latest
-                activity.
-              </p>
+
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                { title: "Behavioral Mapping", desc: "We map your intent beyond simple keywords.", icon: <Star className="h-5 w-5" /> },
+                { title: "Global Trends", desc: "Real-time updates from worldwide fashion hubs.", icon: <Zap className="h-5 w-5" /> },
+                { title: "Price Optimization", desc: "Matches you with high-value products in your range.", icon: <ShoppingBag className="h-5 w-5" /> },
+                { title: "Discovery Engine", desc: "Introduces you to brands you'll actually like.", icon: <Sparkles className="h-5 w-5" /> }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-white/5 backdrop-blur-md p-6 rounded-3xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="text-indigo-400 mb-3">{item.icon}</div>
+                  <h4 className="font-bold text-sm mb-1">{item.title}</h4>
+                  <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

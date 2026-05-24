@@ -44,7 +44,7 @@ const ROLE_NAVIGATION = {
   1: {
     mainLinks: [
       { to: "/", label: "Home", icon: Home },
-      { to: "/ai-recommendation", label: "AI Picks", icon: Sparkles },
+      { to: "/recommendation", label: "AI Picks", icon: Sparkles },
       { to: "/trends", label: "Trending", icon: TrendingUp },
       { to: "/product", label: "Products", icon: ShoppingBasket },
     ],
@@ -104,12 +104,12 @@ function Navbar() {
           <div className="flex justify-between h-16 items-center">
             {/* Logo */}
             <NavLink to="/" className="flex-shrink-0">
-              <img className="h-35 w-auto" src={logo} alt="Logo" />
+              <img className="h-18 w-auto" src={logo} alt="Logo" />
             </NavLink>
 
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-6">
-              
+
               {mainLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}

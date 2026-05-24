@@ -59,14 +59,13 @@ export default function HomePage() {
 
       let res;
 
-      // > 3 words → AI search
+      // > 3 words → AI-powered search
       if (wordCount > 3) {
         res = await productAPI.aiSearch(searchQuery);
       }
-      // ≤ 3 words → normal Mongo search
+      // ≤ 3 words → standard Mongo text search
       else {
-        res = await productAPI.aiSearch(searchQuery);
-        console.log(res)
+        res = await productAPI.search(searchQuery);
       }
 
       const products =

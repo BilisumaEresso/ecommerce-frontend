@@ -6,20 +6,7 @@ import { cartAPI, orderAPI } from "../../../services/apiHelpers";
 import AddressModal from "../../components/AddressModal";
 import FakePaymentModal from "../../components/FakePayemntModal";
 import ClearCartModal from "../../components/ClearCartModal";
-import {
-  ShoppingCart,
-  Trash2,
-  Plus,
-  Minus,
-  ArrowLeft,
-  Loader2,
-  Package,
-  Truck,
-  Shield,
-  Gift,
-  ChevronRight,
-  Delete,
-} from "lucide-react";
+import { Trash2, Plus, Minus, Loader2, Package } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function CartPage() {
@@ -47,12 +34,8 @@ const [orderAddress, setOrderAddress] = useState(null);
     try {
       setLoading(true);
       const response = await cartAPI.getCart();
-      if (!response.data.cart){
-        return
-      }
-
-      if (response.data.status && response.data.cart) {
-        setCart(response.data.cart); // correct assignment
+      if (response.data?.status && response.data.cart) {
+        setCart(response.data.cart);
       } else {
         setCart({ items: [], totalPrice: 0 });
       }
@@ -68,23 +51,22 @@ const [orderAddress, setOrderAddress] = useState(null);
   const updateQuantity = async (productId, change) => {
     if (!isAuthenticated) return navigate("/login");
 
+    setUpdating(true);
     try {
-      setUpdating(true);
       const item = cart.items.find((i) => i.product._id === productId);
       if (!item) return;
 
       const newQty = Math.max(1, item.quantity + change);
       if (newQty > item.product.quantity) {
-        alert(`Only ${item.product.quantity} items in stock`);
+        toast.error(`Only ${item.product.quantity} items in stock`);
         return;
       }
 
       const response = await cartAPI.updateCartItem(productId, newQty);
-      console.log(response.data);
       await fetchCart();
       toast.success(response.data.message);
     } catch (err) {
-      toast.error(err.message);
+      toast.error(err.response?.data?.message || err.message || "Update failed");
     } finally {
       setUpdating(false);
     }
@@ -100,7 +82,7 @@ const [orderAddress, setOrderAddress] = useState(null);
 
       await fetchCart();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(err.response?.data?.message || err.message || "Remove failed");
     } finally {
       setUpdating(false);
     }
@@ -148,11 +130,33 @@ const clearCart = async () => {
 
    const handlePaymentSuccess = async () => {
      try {
-       await orderAPI.create(orderAddress);
+       const payload = {};
+       if (orderAddress?.newAddress) {
+         const a = orderAddress.newAddress;
+         const name =
+           a.name && String(a.name).trim().length >= 4
+             ? String(a.name).trim()
+             : "Customer";
+         payload.address = {
+           name,
+           phoneNumber:
+             String(a.phoneNumber || "").trim() || "0000000000",
+           city: a.city || "",
+           state: a.state || "",
+           postalCode: a.postalCode || "",
+         };
+         payload.phoneNumber = payload.address.phoneNumber;
+       }
+       await orderAPI.create(payload);
        toast.success("Order placed successfully");
+       setShowPaymentModal(false);
+       setOrderAddress(null);
+       await fetchCart();
        navigate("/my-orders");
-     } catch {
-       toast.error("Order failed");
+     } catch (err) {
+       toast.error(
+         err.response?.data?.message || err.message || "Order failed"
+       );
      }
    };
 
@@ -173,13 +177,15 @@ const clearCart = async () => {
   const total = subtotal + shipping + tax;
 
   return (
-    <div className="min-h-screen pt-20 bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 md:py-10 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">Shopping Cart</h1>
-            <p className="text-gray-600 mt-2">
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+              Shopping Cart
+            </h1>
+            <p className="text-slate-600 mt-2">
               {cartItems.length} {cartItems.length === 1 ? "item" : "items"} in
               your cart
             </p>
@@ -187,7 +193,8 @@ const clearCart = async () => {
           {cartItems.length > 0 && (
             <div className="flex items-center gap-4">
               <button
-                onClick={setIsModalOpen}
+                type="button"
+                onClick={() => setIsModalOpen(true)}
                 disabled={updating}
                 className={`px-6 py-2 flex gap-2 rounded-lg text-white transition
     ${

@@ -21,7 +21,7 @@ export default function ProductDetail() {
   const [submitting, setSubmitting] = useState(false);
 
   // Check if current user has reviewed
-  const userReview = reviews.find((r) => r.user?._id === user?._id||id);
+  const userReview = reviews.find((r) => r.user?._id === user?._id);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -121,19 +121,44 @@ export default function ProductDetail() {
       />
     ));
 
-  if (loading) return <p className="text-center mt-20">Loading product…</p>;
-  if (!product)
-    return <p className="text-center mt-20 text-red-500">Product not found</p>;
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="h-[420px] bg-slate-200 rounded-2xl" />
+          <div className="space-y-4">
+            <div className="h-10 bg-slate-200 rounded-lg w-3/4" />
+            <div className="h-6 bg-slate-200 rounded w-1/3" />
+            <div className="h-24 bg-slate-200 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!product) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-24 text-center">
+        <p className="text-lg text-slate-600 mb-4">Product not found.</p>
+        <button
+          type="button"
+          onClick={() => navigate("/product")}
+          className="text-slate-900 font-medium underline underline-offset-4 hover:text-slate-600"
+        >
+          Back to shop
+        </button>
+      </div>
+    );
+  }
 
   const photos = product.photo?.slice(0, 5) || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       {/* PRODUCT SECTION */}
-      <div className="grid pt-15 grid-cols-1 md:grid-cols-2 gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
         {/* IMAGES */}
         <div>
-          <div className="border border-blue-300 rounded-xl overflow-hidden mb-4 bg-white">
+          <div className="border border-slate-200 rounded-2xl overflow-hidden mb-4 bg-white shadow-sm">
             {activeImage ? (
               <img
                 src={activeImage}
@@ -179,7 +204,7 @@ export default function ProductDetail() {
             </span>
           </div>
 
-          <p className="text-2xl font-semibold text-blue-600 mb-6">
+          <p className="text-2xl font-semibold text-slate-900 mb-6">
             ${Number(product.price).toFixed(2)}
           </p>
 
@@ -195,14 +220,20 @@ export default function ProductDetail() {
           </div>
 
           <button
+            type="button"
+            disabled={product.quantity === 0}
             onClick={async () => {
               if (!isAuthenticated) return navigate("/login");
-              await cartAPI.addToCart({ productId: id });
-              toast.success("Added to cart");
+              try {
+                await cartAPI.addToCart({ productId: id });
+                toast.success("Added to cart");
+              } catch (e) {
+                toast.error(e?.response?.data?.message || e?.message || "Could not add to cart");
+              }
             }}
-            className="bg-black text-white px-8 py-3 rounded-xl hover:bg-gray-900 transition"
+            className="bg-slate-900 text-white px-8 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            Add to Cart
+            {product.quantity === 0 ? "Out of stock" : "Add to cart"}
           </button>
 
           {product.createdBy && (
@@ -220,7 +251,7 @@ export default function ProductDetail() {
         <h2 className="text-2xl font-semibold mb-6">Customer Reviews</h2>
 
         {/* REVIEW FORM */}
-        <div className="border border-blue-200 rounded-xl p-5 mb-6">
+        <div className="border border-slate-200 rounded-2xl p-6 mb-6 bg-slate-50/50">
           {userReview ? (
             <p className="text-gray-700 mb-2">
               You have already reviewed this product. Update your review below.
@@ -237,14 +268,14 @@ export default function ProductDetail() {
           <textarea
             value={reviewComment || userReview?.comment || ""}
             onChange={(e) => setReviewComment(e.target.value)}
-            className="w-full border border-blue-200 rounded-lg p-2 mb-2 focus:outline-none"
+            className="w-full border border-slate-200 rounded-xl p-3 mb-2 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             placeholder="Write your review..."
           />
           <div className="flex gap-2">
             <button
               onClick={handleSubmitReview}
               disabled={submitting}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+              className="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors"
             >
               {userReview ? "Update Review" : "Submit Review"}
             </button>
@@ -268,7 +299,7 @@ export default function ProductDetail() {
             {reviews.map((review) => (
               <div
                 key={review._id}
-                className="border border-blue-300 rounded-xl p-5"
+                className="border border-slate-200 rounded-2xl p-5 bg-white"
               >
                 <div className="flex justify-between mb-2">
                   <div>

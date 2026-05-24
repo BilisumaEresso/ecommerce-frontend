@@ -33,7 +33,8 @@ export const productAPI = {
 
   getByCategory: (categoryId) => api.get(`/product/category/${categoryId}`),
 
-  aiSearch: (query) => api.get(`/product/ai-search?q=${query}`),
+  aiSearch: (query) =>
+    api.get("/product/ai-search", { params: { q: query } }),
 
   addReview: (productId, reviewData) =>
     api.post(`/product/${productId}/review`, reviewData),

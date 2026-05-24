@@ -78,7 +78,7 @@ function App() {
                 }
               />
               <Route
-                path="/ai-recommendation"
+                path="/recommendation"
                 element={
                   <RoleProtectedRoute allowedRoles={[1]}>
                     <AIPicksPage />
@@ -116,7 +116,7 @@ function App() {
                   </RoleProtectedRoute>
                 }
               />
-              {/* 
+              {/*
             <Route
               path="/seller/edit-product/:id"
               element={

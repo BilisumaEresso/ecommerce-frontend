@@ -5,16 +5,11 @@ import {
   Package,
   DollarSign,
   TrendingUp,
-  Users,
   Clock,
   ShoppingBag,
-  CheckCircle,
-  XCircle,
   AlertCircle,
   Plus,
-  Filter,
-  Download,
-  Search,
+  Layers,
 } from "lucide-react";
 import { orderAPI, productAPI } from "../../../services/apiHelpers";
 
@@ -111,19 +106,20 @@ export default function SellerDashboard() {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-gray-50 p-6">
+    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Seller Dashboard</h1>
-          <p className="text-gray-600 mt-2">
-            Welcome back, {user?.name}. Manage your products and orders.
+        <div className="mb-8 md:mb-10">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            Seller
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+          <p className="text-slate-600 mt-2 max-w-2xl leading-relaxed">
+            Welcome back, {user?.name}. Manage listings and orders in one place.
           </p>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Products</p>
@@ -143,7 +139,7 @@ export default function SellerDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Sales</p>
@@ -163,7 +159,7 @@ export default function SellerDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Revenue</p>
@@ -183,7 +179,7 @@ export default function SellerDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Pending Orders</p>
@@ -206,9 +202,9 @@ export default function SellerDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Recent Orders */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-gray-800">
+              <h2 className="text-xl font-semibold text-slate-900">
                 Recent Orders
               </h2>
               <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
@@ -264,9 +260,9 @@ export default function SellerDashboard() {
           </div>
 
           {/* Top Products */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-gray-800">
+              <h2 className="text-xl font-semibold text-slate-900">
                 Top Selling Products
               </h2>
               <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
@@ -290,7 +286,7 @@ export default function SellerDashboard() {
                     <div>
                       <p className="font-medium">{product.name}</p>
                       <p className="text-sm text-gray-500">
-                        {product.sales} sales
+                        {product.sold ?? 0} sold
                       </p>
                     </div>
                   </div>
@@ -307,32 +303,44 @@ export default function SellerDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-gray-800 mb-6">
-            Quick Actions
+        <div className="mt-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <h2 className="text-xl font-semibold text-slate-900 mb-6">
+            Quick actions
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-colors">
-              <Plus size={32} className="text-gray-400 mb-2" />
-              <span className="font-medium">Add New Product</span>
-              <span className="text-sm text-gray-500 mt-1">
-                Upload product details
+            <button
+              type="button"
+              onClick={() => navigate("/add-product")}
+              className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-2xl hover:border-indigo-400 hover:bg-indigo-50/50 transition-colors text-center"
+            >
+              <Plus size={32} className="text-slate-400 mb-2" />
+              <span className="font-medium text-slate-900">Add product</span>
+              <span className="text-sm text-slate-500 mt-1">
+                List a new SKU
               </span>
             </button>
 
-            <button className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-xl hover:border-green-500 hover:bg-green-50 transition-colors">
-              <DollarSign size={32} className="text-gray-400 mb-2" />
-              <span className="font-medium">View Earnings</span>
-              <span className="text-sm text-gray-500 mt-1">
-                Check your revenue
+            <button
+              type="button"
+              onClick={() => navigate("/categories")}
+              className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-2xl hover:border-emerald-400 hover:bg-emerald-50/50 transition-colors text-center"
+            >
+              <Layers size={32} className="text-slate-400 mb-2" />
+              <span className="font-medium text-slate-900">Categories</span>
+              <span className="text-sm text-slate-500 mt-1">
+                Organize your catalog
               </span>
             </button>
 
-            <button className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-colors">
-              <Users size={32} className="text-gray-400 mb-2" />
-              <span className="font-medium">Customer Reviews</span>
-              <span className="text-sm text-gray-500 mt-1">
-                See what customers say
+            <button
+              type="button"
+              onClick={() => navigate("/product")}
+              className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-2xl hover:border-violet-400 hover:bg-violet-50/50 transition-colors text-center"
+            >
+              <ShoppingBag size={32} className="text-slate-400 mb-2" />
+              <span className="font-medium text-slate-900">Browse storefront</span>
+              <span className="text-sm text-slate-500 mt-1">
+                See how buyers shop
               </span>
             </button>
           </div>
